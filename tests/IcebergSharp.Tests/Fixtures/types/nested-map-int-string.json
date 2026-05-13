@@ -1,0 +1,8 @@
+{
+  "type": "map",
+  "key-id": 4,
+  "key": "int",
+  "value-id": 5,
+  "value": "string",
+  "value-required": false
+}

@@ -1,0 +1,36 @@
+{
+  "format-version": 2,
+  "table-uuid": "cccccccc-cccc-cccc-cccc-cccccccccccc",
+  "location": "s3://example/warehouse/db.bucketed",
+  "last-sequence-number": 0,
+  "last-updated-ms": 1710000020000,
+  "last-column-id": 3,
+  "current-schema-id": 0,
+  "schemas": [
+    {
+      "type": "struct",
+      "schema-id": 0,
+      "fields": [
+        { "id": 1, "name": "user_id", "required": true, "type": "long" },
+        { "id": 2, "name": "country", "required": true, "type": "string" },
+        { "id": 3, "name": "amount",  "required": true, "type": "decimal(12, 2)" }
+      ]
+    }
+  ],
+  "default-spec-id": 0,
+  "partition-specs": [
+    {
+      "spec-id": 0,
+      "fields": [
+        { "source-id": 1, "field-id": 1000, "name": "user_bucket", "transform": "bucket[16]" }
+      ]
+    }
+  ],
+  "last-partition-id": 1000,
+  "default-sort-order-id": 0,
+  "sort-orders": [{ "order-id": 0, "fields": [] }],
+  "properties": { "write.parquet.compression-codec": "zstd" },
+  "current-snapshot-id": null,
+  "snapshots": [],
+  "refs": {}
+}

@@ -1,0 +1,21 @@
+{
+  "format-version": 1,
+  "table-uuid": "1f60ca7a-3a35-4d2b-9015-fadf6df7c8a1",
+  "location": "s3://example/warehouse/db.prices",
+  "last-updated-ms": 1700000005000,
+  "last-column-id": 4,
+  "schema": {
+    "type": "struct",
+    "schema-id": 0,
+    "fields": [
+      { "id": 1, "name": "ticker", "required": true, "type": "string" },
+      { "id": 2, "name": "price",  "required": true, "type": "decimal(18, 6)" },
+      { "id": 3, "name": "spread", "required": false, "type": "decimal(9, 2)" },
+      { "id": 4, "name": "qty",    "required": false, "type": "decimal(38, 0)" }
+    ]
+  },
+  "partition-spec": [],
+  "properties": { "write.target-file-size-bytes": "134217728" },
+  "current-snapshot-id": -1,
+  "snapshots": []
+}

@@ -1,0 +1,39 @@
+{
+  "format-version": 1,
+  "table-uuid": "5f5b6f6f-5b6f-4b5b-9f5b-6f5b6f5b6f5b",
+  "location": "s3://example/warehouse/db.logs",
+  "last-updated-ms": 1700000020000,
+  "last-column-id": 2,
+  "schema": {
+    "type": "struct",
+    "schema-id": 0,
+    "fields": [
+      { "id": 1, "name": "ts",   "required": true, "type": "timestamp" },
+      { "id": 2, "name": "line", "required": false, "type": "string" }
+    ]
+  },
+  "partition-spec": [],
+  "current-snapshot-id": 3055729675574597004,
+  "snapshots": [
+    {
+      "snapshot-id": 3051729675574597000,
+      "timestamp-ms": 1700000018000,
+      "manifest-list": "s3://example/warehouse/db.logs/metadata/snap-3051.avro",
+      "summary": { "operation": "append", "added-data-files": "2" }
+    },
+    {
+      "snapshot-id": 3055729675574597004,
+      "parent-snapshot-id": 3051729675574597000,
+      "timestamp-ms": 1700000019000,
+      "manifest-list": "s3://example/warehouse/db.logs/metadata/snap-3055.avro",
+      "summary": { "operation": "append", "added-data-files": "1" }
+    }
+  ],
+  "snapshot-log": [
+    { "timestamp-ms": 1700000018000, "snapshot-id": 3051729675574597000 },
+    { "timestamp-ms": 1700000019000, "snapshot-id": 3055729675574597004 }
+  ],
+  "metadata-log": [
+    { "timestamp-ms": 1700000018000, "metadata-file": "s3://example/warehouse/db.logs/metadata/v1.metadata.json" }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "format-version": 2,
+  "table-uuid": "ffffffff-ffff-ffff-ffff-ffffffffffff",
+  "location": "s3://example/warehouse/db.refs",
+  "last-sequence-number": 12,
+  "last-updated-ms": 1710000050000,
+  "last-column-id": 2,
+  "current-schema-id": 0,
+  "schemas": [
+    {
+      "type": "struct",
+      "schema-id": 0,
+      "fields": [
+        { "id": 1, "name": "id",   "required": true,  "type": "long" },
+        { "id": 2, "name": "data", "required": false, "type": "string" }
+      ]
+    }
+  ],
+  "default-spec-id": 0,
+  "partition-specs": [{ "spec-id": 0, "fields": [] }],
+  "last-partition-id": 999,
+  "default-sort-order-id": 0,
+  "sort-orders": [{ "order-id": 0, "fields": [] }],
+  "properties": {},
+  "current-snapshot-id": 7000000000000000002,
+  "snapshots": [
+    {
+      "snapshot-id": 7000000000000000001,
+      "sequence-number": 1,
+      "timestamp-ms": 1710000045000,
+      "manifest-list": "s3://example/warehouse/db.refs/metadata/snap-7001.avro",
+      "summary": { "operation": "append", "added-records": "10" },
+      "schema-id": 0
+    },
+    {
+      "snapshot-id": 7000000000000000002,
+      "parent-snapshot-id": 7000000000000000001,
+      "sequence-number": 2,
+      "timestamp-ms": 1710000050000,
+      "manifest-list": "s3://example/warehouse/db.refs/metadata/snap-7002.avro",
+      "summary": { "operation": "append", "added-records": "5" },
+      "schema-id": 0
+    }
+  ],
+  "snapshot-log": [
+    { "timestamp-ms": 1710000045000, "snapshot-id": 7000000000000000001 },
+    { "timestamp-ms": 1710000050000, "snapshot-id": 7000000000000000002 }
+  ],
+  "metadata-log": [],
+  "refs": {
+    "main": {
+      "snapshot-id": 7000000000000000002,
+      "type": "branch",
+      "min-snapshots-to-keep": 5,
+      "max-snapshot-age-ms": 604800000
+    },
+    "v1.0-release": {
+      "snapshot-id": 7000000000000000001,
+      "type": "tag",
+      "max-ref-age-ms": 31536000000
+    }
+  }
+}

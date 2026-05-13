@@ -1,0 +1,42 @@
+{
+  "format-version": 1,
+  "table-uuid": "33333333-3333-3333-3333-333333333333",
+  "location": "s3://example/warehouse/db.maps",
+  "last-updated-ms": 1700000050000,
+  "last-column-id": 6,
+  "schema": {
+    "type": "struct",
+    "schema-id": 0,
+    "fields": [
+      { "id": 1, "name": "id", "required": true, "type": "long" },
+      {
+        "id": 2,
+        "name": "tags",
+        "required": false,
+        "type": {
+          "type": "map",
+          "key-id": 3,
+          "key": "string",
+          "value-id": 4,
+          "value": "string",
+          "value-required": false
+        }
+      },
+      {
+        "id": 5,
+        "name": "metrics",
+        "required": false,
+        "type": {
+          "type": "map",
+          "key-id": 6,
+          "key": "string",
+          "value-id": 7,
+          "value-required": true,
+          "value": "double"
+        }
+      }
+    ]
+  },
+  "partition-spec": [],
+  "current-snapshot-id": -1
+}

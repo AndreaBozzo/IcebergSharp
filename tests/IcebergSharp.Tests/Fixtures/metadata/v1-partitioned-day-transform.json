@@ -1,0 +1,20 @@
+{
+  "format-version": 1,
+  "table-uuid": "f0e35a14-39c6-4b86-9b59-7d29f73b15a5",
+  "location": "s3://example/warehouse/db.events_day",
+  "last-updated-ms": 1700000015000,
+  "last-column-id": 2,
+  "schema": {
+    "type": "struct",
+    "schema-id": 0,
+    "fields": [
+      { "id": 1, "name": "event_ts", "required": true, "type": "timestamptz" },
+      { "id": 2, "name": "user_id",  "required": false, "type": "long" }
+    ]
+  },
+  "partition-spec": [
+    { "source-id": 1, "field-id": 1000, "name": "event_ts_day", "transform": "day" }
+  ],
+  "properties": {},
+  "current-snapshot-id": -1
+}

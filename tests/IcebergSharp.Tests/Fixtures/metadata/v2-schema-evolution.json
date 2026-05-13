@@ -1,0 +1,38 @@
+{
+  "format-version": 2,
+  "table-uuid": "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee",
+  "location": "s3://example/warehouse/db.schema_evo",
+  "last-sequence-number": 9,
+  "last-updated-ms": 1710000040000,
+  "last-column-id": 4,
+  "current-schema-id": 1,
+  "schemas": [
+    {
+      "type": "struct",
+      "schema-id": 0,
+      "fields": [
+        { "id": 1, "name": "id",   "required": true,  "type": "long" },
+        { "id": 2, "name": "name", "required": false, "type": "string" }
+      ]
+    },
+    {
+      "type": "struct",
+      "schema-id": 1,
+      "fields": [
+        { "id": 1, "name": "id",      "required": true,  "type": "long" },
+        { "id": 2, "name": "name",    "required": false, "type": "string" },
+        { "id": 3, "name": "email",   "required": false, "type": "string", "doc": "added in v2" },
+        { "id": 4, "name": "deleted", "required": false, "type": "boolean", "initial-default": "false", "write-default": "false" }
+      ]
+    }
+  ],
+  "default-spec-id": 0,
+  "partition-specs": [{ "spec-id": 0, "fields": [] }],
+  "last-partition-id": 999,
+  "default-sort-order-id": 0,
+  "sort-orders": [{ "order-id": 0, "fields": [] }],
+  "properties": {},
+  "current-snapshot-id": null,
+  "snapshots": [],
+  "refs": {}
+}

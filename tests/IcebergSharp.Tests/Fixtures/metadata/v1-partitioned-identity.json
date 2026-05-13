@@ -1,0 +1,21 @@
+{
+  "format-version": 1,
+  "table-uuid": "27ff7a8b-7c41-4b51-91c5-9c98019b3d11",
+  "location": "s3://example/warehouse/db.events",
+  "last-updated-ms": 1700000010000,
+  "last-column-id": 3,
+  "schema": {
+    "type": "struct",
+    "schema-id": 0,
+    "fields": [
+      { "id": 1, "name": "ts",      "required": true, "type": "timestamptz" },
+      { "id": 2, "name": "country", "required": true, "type": "string" },
+      { "id": 3, "name": "payload", "required": false, "type": "binary" }
+    ]
+  },
+  "partition-spec": [
+    { "source-id": 2, "field-id": 1000, "name": "country", "transform": "identity" }
+  ],
+  "properties": {},
+  "current-snapshot-id": -1
+}

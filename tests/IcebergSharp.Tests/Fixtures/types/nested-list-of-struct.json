@@ -1,0 +1,12 @@
+{
+  "type": "list",
+  "element-id": 10,
+  "element-required": true,
+  "element": {
+    "type": "struct",
+    "fields": [
+      { "id": 11, "name": "x", "required": true, "type": "double" },
+      { "id": 12, "name": "y", "required": true, "type": "double" }
+    ]
+  }
+}

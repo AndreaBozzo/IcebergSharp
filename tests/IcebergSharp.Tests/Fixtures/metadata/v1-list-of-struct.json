@@ -1,0 +1,33 @@
+{
+  "format-version": 1,
+  "table-uuid": "22222222-2222-2222-2222-222222222222",
+  "location": "s3://example/warehouse/db.list_struct",
+  "last-updated-ms": 1700000040000,
+  "last-column-id": 5,
+  "schema": {
+    "type": "struct",
+    "schema-id": 0,
+    "fields": [
+      { "id": 1, "name": "id", "required": true, "type": "long" },
+      {
+        "id": 2,
+        "name": "points",
+        "required": false,
+        "type": {
+          "type": "list",
+          "element-id": 3,
+          "element-required": true,
+          "element": {
+            "type": "struct",
+            "fields": [
+              { "id": 4, "name": "x", "required": true, "type": "double" },
+              { "id": 5, "name": "y", "required": true, "type": "double" }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "partition-spec": [],
+  "current-snapshot-id": -1
+}

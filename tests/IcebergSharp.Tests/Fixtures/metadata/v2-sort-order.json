@@ -1,0 +1,38 @@
+{
+  "format-version": 2,
+  "table-uuid": "12345678-1234-1234-1234-123456789012",
+  "location": "s3://example/warehouse/db.sorted",
+  "last-sequence-number": 0,
+  "last-updated-ms": 1710000060000,
+  "last-column-id": 3,
+  "current-schema-id": 0,
+  "schemas": [
+    {
+      "type": "struct",
+      "schema-id": 0,
+      "fields": [
+        { "id": 1, "name": "id",    "required": true, "type": "long" },
+        { "id": 2, "name": "ts",    "required": true, "type": "timestamptz" },
+        { "id": 3, "name": "score", "required": true, "type": "double" }
+      ]
+    }
+  ],
+  "default-spec-id": 0,
+  "partition-specs": [{ "spec-id": 0, "fields": [] }],
+  "last-partition-id": 999,
+  "default-sort-order-id": 1,
+  "sort-orders": [
+    { "order-id": 0, "fields": [] },
+    {
+      "order-id": 1,
+      "fields": [
+        { "transform": "identity", "source-id": 2, "direction": "desc", "null-order": "nulls-last" },
+        { "transform": "identity", "source-id": 3, "direction": "asc",  "null-order": "nulls-first" }
+      ]
+    }
+  ],
+  "properties": {},
+  "current-snapshot-id": null,
+  "snapshots": [],
+  "refs": {}
+}

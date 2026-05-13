@@ -1,0 +1,13 @@
+{
+  "type": "map",
+  "key-id": 20,
+  "key": "string",
+  "value-id": 21,
+  "value-required": false,
+  "value": {
+    "type": "list",
+    "element-id": 22,
+    "element-required": true,
+    "element": "long"
+  }
+}

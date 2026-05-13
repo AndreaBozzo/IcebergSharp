@@ -1,0 +1,31 @@
+{
+  "format-version": 2,
+  "table-uuid": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+  "location": "s3://example/warehouse/db.users",
+  "last-sequence-number": 5,
+  "last-updated-ms": 1710000010000,
+  "last-column-id": 4,
+  "current-schema-id": 0,
+  "schemas": [
+    {
+      "type": "struct",
+      "schema-id": 0,
+      "identifier-field-ids": [1],
+      "fields": [
+        { "id": 1, "name": "user_id", "required": true,  "type": "long" },
+        { "id": 2, "name": "email",   "required": false, "type": "string" },
+        { "id": 3, "name": "created", "required": true,  "type": "timestamptz" },
+        { "id": 4, "name": "active",  "required": true,  "type": "boolean" }
+      ]
+    }
+  ],
+  "default-spec-id": 0,
+  "partition-specs": [{ "spec-id": 0, "fields": [] }],
+  "last-partition-id": 999,
+  "default-sort-order-id": 0,
+  "sort-orders": [{ "order-id": 0, "fields": [] }],
+  "properties": {},
+  "current-snapshot-id": null,
+  "snapshots": [],
+  "refs": {}
+}

@@ -1,0 +1,62 @@
+{
+  "format-version": 2,
+  "table-uuid": "deadbeef-dead-beef-dead-beefdeadbeef",
+  "location": "s3://example/warehouse/db.deep",
+  "last-sequence-number": 0,
+  "last-updated-ms": 1710000080000,
+  "last-column-id": 9,
+  "current-schema-id": 0,
+  "schemas": [
+    {
+      "type": "struct",
+      "schema-id": 0,
+      "fields": [
+        { "id": 1, "name": "id", "required": true, "type": "long" },
+        {
+          "id": 2,
+          "name": "events",
+          "required": false,
+          "type": {
+            "type": "list",
+            "element-id": 3,
+            "element-required": true,
+            "element": {
+              "type": "struct",
+              "fields": [
+                { "id": 4, "name": "name", "required": true, "type": "string" },
+                {
+                  "id": 5,
+                  "name": "attrs",
+                  "required": false,
+                  "type": {
+                    "type": "map",
+                    "key-id": 6,
+                    "key": "string",
+                    "value-id": 7,
+                    "value-required": false,
+                    "value": {
+                      "type": "list",
+                      "element-id": 8,
+                      "element-required": true,
+                      "element": "string"
+                    }
+                  }
+                },
+                { "id": 9, "name": "score", "required": false, "type": "double" }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "default-spec-id": 0,
+  "partition-specs": [{ "spec-id": 0, "fields": [] }],
+  "last-partition-id": 999,
+  "default-sort-order-id": 0,
+  "sort-orders": [{ "order-id": 0, "fields": [] }],
+  "properties": {},
+  "current-snapshot-id": null,
+  "snapshots": [],
+  "refs": {}
+}

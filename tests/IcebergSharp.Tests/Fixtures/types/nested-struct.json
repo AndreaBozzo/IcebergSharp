@@ -1,0 +1,7 @@
+{
+  "type": "struct",
+  "fields": [
+    { "id": 1, "name": "id", "required": true, "type": "long" },
+    { "id": 2, "name": "name", "required": false, "type": "string", "doc": "human name" }
+  ]
+}

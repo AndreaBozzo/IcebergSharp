@@ -1,0 +1,29 @@
+{
+  "format-version": 1,
+  "table-uuid": "11111111-1111-1111-1111-111111111111",
+  "location": "s3://example/warehouse/db.nested",
+  "last-updated-ms": 1700000030000,
+  "last-column-id": 5,
+  "schema": {
+    "type": "struct",
+    "schema-id": 0,
+    "fields": [
+      { "id": 1, "name": "id", "required": true, "type": "long" },
+      {
+        "id": 2,
+        "name": "address",
+        "required": false,
+        "type": {
+          "type": "struct",
+          "fields": [
+            { "id": 3, "name": "street", "required": false, "type": "string" },
+            { "id": 4, "name": "city",   "required": false, "type": "string" },
+            { "id": 5, "name": "zip",    "required": false, "type": "string" }
+          ]
+        }
+      }
+    ]
+  },
+  "partition-spec": [],
+  "current-snapshot-id": -1
+}

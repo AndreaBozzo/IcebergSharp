@@ -35,4 +35,8 @@
     <ProjectReference Include="..\..\src\IcebergSharp.Arrow\IcebergSharp.Arrow.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Fixtures\**\*.json" />
+  </ItemGroup>
+
 </Project>
