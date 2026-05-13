@@ -54,7 +54,16 @@ public static class TableMetadataJson
             throw new JsonException("empty type document");
         }
 
-        return _typeConverter.Read(ref reader, typeof(IcebergType), IcebergJsonContext.Default.Options);
+        IcebergType result = _typeConverter.Read(ref reader, typeof(IcebergType), IcebergJsonContext.Default.Options);
+
+        // A well-formed type document has exactly one top-level value; reject
+        // trailing tokens so callers can't smuggle a second JSON value past us.
+        if (reader.Read())
+        {
+            throw new JsonException($"unexpected trailing token {reader.TokenType} after Iceberg type");
+        }
+
+        return result;
     }
 
     public static string SerializeType(IcebergType type)

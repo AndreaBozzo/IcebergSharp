@@ -252,19 +252,14 @@ public sealed class TableMetadataParserTests
     public void RoundTripsThroughSerializer(string fixture)
     {
         TableMetadata first = TableMetadataJson.Parse(FixtureLoader.Load(fixture));
-        var json = TableMetadataJson.Serialize(first);
-        TableMetadata second = TableMetadataJson.Parse(json);
+        var canonical = TableMetadataJson.Serialize(first);
+        TableMetadata second = TableMetadataJson.Parse(canonical);
+        var rewritten = TableMetadataJson.Serialize(second);
 
-        // Compare the structural shape via the public surface (we don't implement
-        // full Equals on TableMetadata; that's intentional — uuid, timestamps and
-        // sequence number suffice to catch round-trip regressions).
-        second.FormatVersion.ShouldBe(first.FormatVersion);
-        second.TableUuid.ShouldBe(first.TableUuid);
-        second.Location.ShouldBe(first.Location);
-        second.LastSequenceNumber.ShouldBe(first.LastSequenceNumber);
-        second.CurrentSchemaId.ShouldBe(first.CurrentSchemaId);
+        rewritten.ShouldBe(canonical);
         second.CurrentSchema.Struct.ShouldBe(first.CurrentSchema.Struct);
-        second.DefaultSpec.Fields.Count.ShouldBe(first.DefaultSpec.Fields.Count);
+        second.DefaultSpec.ShouldBe(first.DefaultSpec);
+        second.DefaultSortOrder.ShouldBe(first.DefaultSortOrder);
         second.Snapshots.Count.ShouldBe(first.Snapshots.Count);
         second.Refs.Count.ShouldBe(first.Refs.Count);
     }
@@ -285,5 +280,81 @@ public sealed class TableMetadataParserTests
         }
         """;
         Should.Throw<System.Text.Json.JsonException>(() => TableMetadataJson.Parse(json));
+    }
+
+    [Fact]
+    public void MissingPartitionSpecsStillHonorExplicitDefaultSpecId()
+    {
+        var json = """
+        {
+          "format-version": 2,
+          "table-uuid": "00000000-0000-0000-0000-000000000123",
+          "location": "s3://warehouse/db/table",
+          "last-updated-ms": 0,
+          "last-column-id": 1,
+          "schemas": [
+            {
+              "type": "struct",
+              "schema-id": 0,
+              "fields": [
+                { "id": 1, "name": "id", "required": true, "type": "long" }
+              ]
+            }
+          ],
+          "current-schema-id": 0,
+          "default-spec-id": 7
+        }
+        """;
+
+        TableMetadata md = TableMetadataJson.Parse(json);
+        md.DefaultSpecId.ShouldBe(7);
+        md.DefaultSpec.SpecId.ShouldBe(7);
+        md.DefaultSpec.IsUnpartitioned.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void ConstructorDefensivelyCopiesCollections()
+    {
+        List<Schema> schemas = [new Schema(0, [new NestedField(1, "id", required: true, LongType.Instance)])];
+        List<PartitionSpec> specs = [new PartitionSpec(0, [])];
+        List<SortOrder> orders = [new SortOrder(0, [])];
+        Dictionary<string, string> properties = new(StringComparer.Ordinal) { ["owner"] = "alice" };
+        Dictionary<string, SnapshotRef> refs = new(StringComparer.Ordinal)
+        {
+            ["main"] = new SnapshotRef(1, "branch", 1, 2, 3),
+        };
+
+        TableMetadata metadata = new(
+            formatVersion: 2,
+            tableUuid: "00000000-0000-0000-0000-000000000124",
+            location: "s3://warehouse/db/table",
+            lastSequenceNumber: 0,
+            lastUpdatedMs: 0,
+            lastColumnId: 1,
+            currentSchemaId: 0,
+            schemas: schemas,
+            defaultSpecId: 0,
+            partitionSpecs: specs,
+            lastPartitionId: 999,
+            defaultSortOrderId: 0,
+            sortOrders: orders,
+            properties: properties,
+            currentSnapshotId: null,
+            snapshots: [],
+            snapshotLog: [],
+            metadataLog: [],
+            refs: refs);
+
+        schemas.Add(new Schema(1, []));
+        specs.Add(new PartitionSpec(1, []));
+        orders.Add(new SortOrder(1, []));
+        properties["owner"] = "bob";
+        refs["tag"] = new SnapshotRef(2, "tag", null, null, null);
+
+        metadata.Schemas.Count.ShouldBe(1);
+        metadata.PartitionSpecs.Count.ShouldBe(1);
+        metadata.SortOrders.Count.ShouldBe(1);
+        metadata.Properties["owner"].ShouldBe("alice");
+        metadata.Refs.Count.ShouldBe(1);
     }
 }

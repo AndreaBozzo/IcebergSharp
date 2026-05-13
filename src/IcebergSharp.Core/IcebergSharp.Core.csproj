@@ -6,7 +6,7 @@
     <AssemblyName>IcebergSharp.Core</AssemblyName>
     <IsPackable>true</IsPackable>
     <PackageId>IcebergSharp.Core</PackageId>
-    <Description>Vendor-neutral .NET reader for Apache Iceberg tables — core spec types, schemas, table metadata, and expression DSL. Zero dependencies.</Description>
+    <Description>Vendor-neutral .NET reader for Apache Iceberg tables — core spec types, schemas, table metadata, and expression DSL. Uses System.Text.Json for metadata parsing.</Description>
   </PropertyGroup>
 
   <ItemGroup>

@@ -1,10 +1,11 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 
 namespace IcebergSharp.Types;
 
 /// <summary>
-/// Parses and formats the textual encoding of Iceberg primitive types — the form
-/// that appears inline as the <c>"type"</c> value in schema JSON (e.g. <c>"int"</c>,
+/// Parses the textual encoding of Iceberg primitive types — the form that appears
+/// inline as the <c>"type"</c> value in schema JSON (e.g. <c>"int"</c>,
 /// <c>"decimal(9, 2)"</c>, <c>"fixed[16]"</c>).
 ///
 /// Nested types (struct/list/map) are encoded as JSON objects, not strings, and
@@ -12,12 +13,6 @@ namespace IcebergSharp.Types;
 /// </summary>
 public static class IcebergTypeStrings
 {
-    public static string Format(IcebergType type)
-    {
-        ArgumentNullException.ThrowIfNull(type);
-        return type.ToString();
-    }
-
     /// <summary>
     /// Parse a primitive type string. Throws <see cref="FormatException"/> if the
     /// input is not a recognised Iceberg primitive type encoding.
@@ -34,7 +29,7 @@ public static class IcebergTypeStrings
         throw new FormatException($"unknown Iceberg primitive type string: '{text}'");
     }
 
-    public static bool TryParsePrimitive(string text, out IcebergType type)
+    public static bool TryParsePrimitive(string text, [NotNullWhen(true), MaybeNullWhen(false)] out IcebergType? type)
     {
         ArgumentNullException.ThrowIfNull(text);
 
@@ -79,13 +74,13 @@ public static class IcebergTypeStrings
             return true;
         }
 
-        type = null!;
+        type = null;
         return false;
     }
 
-    private static bool TryParseDecimal(ReadOnlySpan<char> span, out DecimalType type)
+    private static bool TryParseDecimal(ReadOnlySpan<char> span, [NotNullWhen(true), MaybeNullWhen(false)] out DecimalType? type)
     {
-        type = null!;
+        type = null;
         const string Prefix = "decimal(";
         if (!span.StartsWith(Prefix, StringComparison.Ordinal) || span[^1] != ')')
         {
@@ -119,9 +114,9 @@ public static class IcebergTypeStrings
         }
     }
 
-    private static bool TryParseFixed(ReadOnlySpan<char> span, out FixedType type)
+    private static bool TryParseFixed(ReadOnlySpan<char> span, [NotNullWhen(true), MaybeNullWhen(false)] out FixedType? type)
     {
-        type = null!;
+        type = null;
         const string Prefix = "fixed[";
         if (!span.StartsWith(Prefix, StringComparison.Ordinal) || span[^1] != ']')
         {

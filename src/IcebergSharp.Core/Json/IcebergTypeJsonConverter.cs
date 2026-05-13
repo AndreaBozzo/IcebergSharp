@@ -143,9 +143,13 @@ internal sealed class IcebergTypeJsonConverter : JsonConverter<IcebergType>
             case "list":
                 if (elementField?.Type is null)
                 {
-                    throw new JsonException("list type missing element / element-id");
+                    throw new JsonException("list type missing element");
                 }
 
+                // Some metadata writers omit element-id / element-required even
+                // though the spec defines them. We accept that and fall back to
+                // NestedField defaults (0 / false) so we can still round-trip the
+                // payload in a canonical form.
                 return new ListType(new NestedField(
                     elementField.Id,
                     "element",
@@ -239,6 +243,8 @@ internal sealed class IcebergTypeJsonConverter : JsonConverter<IcebergType>
             throw new JsonException($"field {raw.Id} has no name");
         }
 
+        // Stay permissive for metadata that omits a required/optional marker:
+        // the CLR default remains false, which maps to an optional field.
         return new NestedField(raw.Id, raw.Name, raw.Required, raw.Type, raw.Doc, raw.InitialDefault, raw.WriteDefault);
     }
 

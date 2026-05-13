@@ -1,3 +1,5 @@
+using System.Collections.ObjectModel;
+
 namespace IcebergSharp;
 
 /// <summary>
@@ -8,6 +10,11 @@ namespace IcebergSharp;
 /// </summary>
 public sealed class TableMetadata
 {
+    private readonly Schema _currentSchema;
+    private readonly PartitionSpec _defaultSpec;
+    private readonly SortOrder _defaultSortOrder;
+    private readonly Snapshot? _currentSnapshot;
+
     public int FormatVersion { get; }
     public string TableUuid { get; }
     public string Location { get; }
@@ -67,32 +74,39 @@ public sealed class TableMetadata
         LastUpdatedMs = lastUpdatedMs;
         LastColumnId = lastColumnId;
         CurrentSchemaId = currentSchemaId;
-        Schemas = schemas;
+        // Defensive copies: prevent callers from mutating the underlying
+        // collections after construction.
+        Schemas = new ReadOnlyCollection<Schema>([.. schemas]);
         DefaultSpecId = defaultSpecId;
-        PartitionSpecs = partitionSpecs;
+        PartitionSpecs = new ReadOnlyCollection<PartitionSpec>([.. partitionSpecs]);
         LastPartitionId = lastPartitionId;
         DefaultSortOrderId = defaultSortOrderId;
-        SortOrders = sortOrders;
-        Properties = properties ?? new Dictionary<string, string>(0);
+        SortOrders = new ReadOnlyCollection<SortOrder>([.. sortOrders]);
+        Properties = new ReadOnlyDictionary<string, string>(properties is null
+            ? new Dictionary<string, string>(0, StringComparer.Ordinal)
+            : new Dictionary<string, string>(properties, StringComparer.Ordinal));
         CurrentSnapshotId = currentSnapshotId;
-        Snapshots = snapshots ?? [];
-        SnapshotLog = snapshotLog ?? [];
-        MetadataLog = metadataLog ?? [];
-        Refs = refs ?? new Dictionary<string, SnapshotRef>(0);
+        Snapshots = snapshots is null ? [] : new ReadOnlyCollection<Snapshot>([.. snapshots]);
+        SnapshotLog = snapshotLog is null ? [] : new ReadOnlyCollection<SnapshotLogEntry>([.. snapshotLog]);
+        MetadataLog = metadataLog is null ? [] : new ReadOnlyCollection<MetadataLogEntry>([.. metadataLog]);
+        Refs = new ReadOnlyDictionary<string, SnapshotRef>(refs is null
+            ? new Dictionary<string, SnapshotRef>(0, StringComparer.Ordinal)
+            : new Dictionary<string, SnapshotRef>(refs, StringComparer.Ordinal));
+
+        // Resolve the active variants once. Throwing here moves construction-time
+        // errors out of property accessors and gives ToDomain-style parsers a
+        // clean failure mode.
+        _currentSchema = Schemas.FirstOrDefault(s => s.SchemaId == currentSchemaId)
+            ?? throw new ArgumentException($"current-schema-id {currentSchemaId} not present in schemas[]", nameof(currentSchemaId));
+        _defaultSpec = PartitionSpecs.FirstOrDefault(s => s.SpecId == defaultSpecId)
+            ?? throw new ArgumentException($"default-spec-id {defaultSpecId} not present in partition-specs[]", nameof(defaultSpecId));
+        _defaultSortOrder = SortOrders.FirstOrDefault(s => s.OrderId == defaultSortOrderId)
+            ?? throw new ArgumentException($"default-sort-order-id {defaultSortOrderId} not present in sort-orders[]", nameof(defaultSortOrderId));
+        _currentSnapshot = currentSnapshotId is { } id ? Snapshots.FirstOrDefault(s => s.SnapshotId == id) : null;
     }
 
-    public Schema CurrentSchema
-        => Schemas.FirstOrDefault(s => s.SchemaId == CurrentSchemaId)
-           ?? throw new InvalidOperationException($"current-schema-id {CurrentSchemaId} not present in schemas[]");
-
-    public PartitionSpec DefaultSpec
-        => PartitionSpecs.FirstOrDefault(s => s.SpecId == DefaultSpecId)
-           ?? throw new InvalidOperationException($"default-spec-id {DefaultSpecId} not present in partition-specs[]");
-
-    public SortOrder DefaultSortOrder
-        => SortOrders.FirstOrDefault(s => s.OrderId == DefaultSortOrderId)
-           ?? throw new InvalidOperationException($"default-sort-order-id {DefaultSortOrderId} not present in sort-orders[]");
-
-    public Snapshot? CurrentSnapshot
-        => CurrentSnapshotId is { } id ? Snapshots.FirstOrDefault(s => s.SnapshotId == id) : null;
+    public Schema CurrentSchema => _currentSchema;
+    public PartitionSpec DefaultSpec => _defaultSpec;
+    public SortOrder DefaultSortOrder => _defaultSortOrder;
+    public Snapshot? CurrentSnapshot => _currentSnapshot;
 }

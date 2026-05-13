@@ -57,6 +57,9 @@ internal sealed class NestedFieldDto
 {
     [JsonPropertyName("id")] public int Id { get; set; }
     [JsonPropertyName("name")] public string? Name { get; set; }
+    // We keep this non-nullable and therefore permissive: if a producer omits
+    // the required flag, System.Text.Json leaves it at false so parsing can
+    // continue and re-emit a canonical optional field.
     [JsonPropertyName("required")] public bool Required { get; set; }
 
     /// <summary>Either a primitive type string or a nested struct/list/map object.</summary>

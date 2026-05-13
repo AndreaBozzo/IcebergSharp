@@ -18,7 +18,7 @@ internal static class MetadataMapper
         var location = Require(dto.Location, "location");
 
         (IReadOnlyList<Schema>? schemas, var currentSchemaId) = MapSchemas(dto);
-        (IReadOnlyList<PartitionSpec>? specs, var defaultSpecId, var lastPartitionId) = MapPartitionSpecs(dto, schemas, currentSchemaId);
+        (IReadOnlyList<PartitionSpec>? specs, var defaultSpecId, var lastPartitionId) = MapPartitionSpecs(dto);
         (IReadOnlyList<SortOrder>? sortOrders, var defaultSortOrderId) = MapSortOrders(dto);
         Snapshot[] snapshots = dto.Snapshots?.Select(MapSnapshot).ToArray() ?? [];
         SnapshotLogEntry[] snapshotLog = dto.SnapshotLog?.Select(e => new SnapshotLogEntry(e.TimestampMs, e.SnapshotId)).ToArray() ?? [];
@@ -105,14 +105,12 @@ internal static class MetadataMapper
             dto.WriteDefault);
     }
 
-    private static (IReadOnlyList<PartitionSpec> Specs, int DefaultSpecId, int LastPartitionId) MapPartitionSpecs(
-        TableMetadataDto dto,
-        IReadOnlyList<Schema> schemas,
-        int currentSchemaId)
+    private static (IReadOnlyList<PartitionSpec> Specs, int DefaultSpecId, int LastPartitionId) MapPartitionSpecs(TableMetadataDto dto)
     {
         if (dto.PartitionSpecs is { Count: > 0 })
         {
-            PartitionSpec[] specs = [.. dto.PartitionSpecs.Select(s => new PartitionSpec(s.SpecId, (s.Fields ?? []).Select((f, idx) => MapPartitionField(f, s.SpecId, idx, schemas, currentSchemaId))))];
+            PartitionSpec[] specs = [.. dto.PartitionSpecs.Select(s =>
+                new PartitionSpec(s.SpecId, (s.Fields ?? []).Select((f, idx) => MapPartitionField(f, idx))))];
             var defaultId = dto.DefaultSpecId ?? specs[0].SpecId;
             var lastPartId = dto.LastPartitionId ?? InferLastPartitionId(specs);
             return (specs, defaultId, lastPartId);
@@ -121,15 +119,18 @@ internal static class MetadataMapper
         if (dto.PartitionSpec is not null)
         {
             // v1 fallback: a single flat partition-spec array, implicitly spec-id 0.
-            PartitionField[] fields = [.. dto.PartitionSpec.Select((f, idx) => MapPartitionField(f, 0, idx, schemas, currentSchemaId))];
+            PartitionField[] fields = [.. dto.PartitionSpec.Select((f, idx) => MapPartitionField(f, idx))];
             var spec = new PartitionSpec(0, fields);
             var lastPartId = dto.LastPartitionId ?? InferLastPartitionId([spec]);
             return (new[] { spec }, dto.DefaultSpecId ?? 0, lastPartId);
         }
 
-        // No partitioning at all — synthesise an empty default spec.
-        var empty = new PartitionSpec(0, []);
-        return (new[] { empty }, 0, dto.LastPartitionId ?? 999);
+        // No partitioning at all — synthesise an empty default spec. If a writer
+        // emitted an explicit default-spec-id without partition-specs[], keep it
+        // as the synthetic spec id so the metadata remains self-consistent.
+        var defaultSpecId = dto.DefaultSpecId ?? 0;
+        var empty = new PartitionSpec(defaultSpecId, []);
+        return (new[] { empty }, defaultSpecId, dto.LastPartitionId ?? 999);
     }
 
     private static int InferLastPartitionId(IReadOnlyList<PartitionSpec> specs)
@@ -151,12 +152,8 @@ internal static class MetadataMapper
         return max;
     }
 
-    private static PartitionField MapPartitionField(PartitionFieldDto dto, int specId, int index, IReadOnlyList<Schema> schemas, int currentSchemaId)
+    private static PartitionField MapPartitionField(PartitionFieldDto dto, int index)
     {
-        _ = specId;
-        _ = schemas;
-        _ = currentSchemaId;
-
         // v1 metadata frequently omits field-id; the spec says it's assigned starting
         // at 1000 in order. We mirror that here.
         var fieldId = dto.FieldId ?? 1000 + index;

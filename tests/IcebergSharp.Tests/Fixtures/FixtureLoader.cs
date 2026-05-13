@@ -25,7 +25,9 @@ internal static class FixtureLoader
 
     /// <summary>
     /// Enumerates fixtures under a Fixtures/ subdirectory, returning their relative
-    /// paths (e.g. "types/primitive-int.json") sorted ordinally.
+    /// paths (e.g. "types/primitive-int.json") sorted ordinally. The sort is
+    /// load-bearing — <c>xunit</c>'s <c>[MemberData]</c> stable-ordering depends
+    /// on it for reproducible test ids across machines and runtimes.
     /// </summary>
     public static IEnumerable<string> EnumerateUnder(string directory)
     {
@@ -33,18 +35,13 @@ internal static class FixtureLoader
         var prefix = $"{_asmRoot}{directory.Replace('/', '.').Replace('\\', '.')}.";
         const string Ext = ".json";
 
-        foreach (var name in _asm.GetManifestResourceNames())
-        {
-            if (!name.StartsWith(prefix, StringComparison.Ordinal) || !name.EndsWith(Ext, StringComparison.Ordinal))
-            {
-                continue;
-            }
-
-            // Strip the dir prefix and the .json suffix; the rest is the bare filename
-            // (no further dots in our fixtures, so this is safe).
-            var bare = name.Substring(prefix.Length, name.Length - prefix.Length - Ext.Length);
-            yield return $"{directory}/{bare}{Ext}";
-        }
+        return _asm.GetManifestResourceNames()
+            .Where(n => n.StartsWith(prefix, StringComparison.Ordinal) && n.EndsWith(Ext, StringComparison.Ordinal))
+            // Strip the dir prefix and the .json suffix; the rest is the bare
+            // filename (no further dots in our fixtures, so this is safe).
+            .Select(n => $"{directory}/{n.Substring(prefix.Length, n.Length - prefix.Length - Ext.Length)}{Ext}")
+            .OrderBy(p => p, StringComparer.Ordinal)
+            .ToArray();
     }
 
     private static string ToResourceName(string relativePath)

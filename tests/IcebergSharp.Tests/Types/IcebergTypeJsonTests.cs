@@ -94,5 +94,34 @@ public sealed class IcebergTypeJsonTests
         var written = TableMetadataJson.SerializeType(original);
         IcebergType reparsed = TableMetadataJson.ParseType(written);
         reparsed.ShouldBe(original);
+        TableMetadataJson.SerializeType(reparsed).ShouldBe(written);
+    }
+
+    [Fact]
+    public void ParseTypeRejectsTrailingJsonContent()
+    {
+        const string json = "\"int\" true";
+
+        Should.Throw<System.Text.Json.JsonException>(() => TableMetadataJson.ParseType(json));
+    }
+
+    [Fact]
+    public void ParsesListWithoutElementMetadataUsingDefaultValues()
+    {
+        var json = """
+        {
+          "type": "list",
+          "element": "string"
+        }
+        """;
+
+        ListType list = TableMetadataJson.ParseType(json).ShouldBeOfType<ListType>();
+        list.ElementId.ShouldBe(0);
+        list.ElementRequired.ShouldBeFalse();
+        list.ElementType.ShouldBe(StringType.Instance);
+
+        var written = TableMetadataJson.SerializeType(list);
+        written.ShouldContain("\"element-id\":0");
+        written.ShouldContain("\"element-required\":false");
     }
 }
