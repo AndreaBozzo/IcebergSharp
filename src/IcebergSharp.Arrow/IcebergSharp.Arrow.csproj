@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net9.0;net8.0</TargetFrameworks>
+    <RootNamespace>IcebergSharp.Arrow</RootNamespace>
+    <AssemblyName>IcebergSharp.Arrow</AssemblyName>
+    <IsPackable>true</IsPackable>
+    <PackageId>IcebergSharp.Arrow</PackageId>
+    <Description>Apache Arrow RecordBatch adapter for IcebergSharp. Exposes Iceberg scans as IArrowArrayStream for zero-copy integration with DuckDB.NET, Polars.NET, ML.NET.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Apache.Arrow" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\IcebergSharp.Core\IcebergSharp.Core.csproj" />
+    <ProjectReference Include="..\IcebergSharp.Reader\IcebergSharp.Reader.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,14 @@
+IcebergSharp
+Copyright 2026 Andrea Bozzo and IcebergSharp contributors
+
+This product is licensed under your choice of:
+  - MIT License (see LICENSE-MIT), or
+  - Apache License, Version 2.0 (see LICENSE-APACHE)
+
+This product reads data files in the Apache Iceberg table format
+(https://iceberg.apache.org). Apache Iceberg, Iceberg, Apache, the
+Apache feather logo, and the Apache Iceberg project logo are either
+registered trademarks or trademarks of the Apache Software Foundation.
+
+This product is not affiliated with, endorsed by, or sponsored by
+the Apache Software Foundation.

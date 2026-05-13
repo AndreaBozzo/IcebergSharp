@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net9.0;net8.0</TargetFrameworks>
+    <RootNamespace>IcebergSharp.Reader</RootNamespace>
+    <AssemblyName>IcebergSharp.Reader</AssemblyName>
+    <IsPackable>true</IsPackable>
+    <PackageId>IcebergSharp.Reader</PackageId>
+    <Description>Apache Iceberg table scan planner and Parquet reader for .NET. Implements partition pruning, column-stats pruning, schema evolution (field-id resolution), and time travel. Read-only.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Parquet.Net" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\IcebergSharp.Core\IcebergSharp.Core.csproj" />
+    <ProjectReference Include="..\IcebergSharp.Avro\IcebergSharp.Avro.csproj" />
+    <ProjectReference Include="..\IcebergSharp.IO\IcebergSharp.IO.csproj" />
+  </ItemGroup>
+
+</Project>

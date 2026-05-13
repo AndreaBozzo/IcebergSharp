@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net9.0;net8.0</TargetFrameworks>
+    <RootNamespace>IcebergSharp.IO</RootNamespace>
+    <AssemblyName>IcebergSharp.IO</AssemblyName>
+    <IsPackable>true</IsPackable>
+    <PackageId>IcebergSharp.IO</PackageId>
+    <Description>Pluggable file IO abstraction for IcebergSharp. Includes local filesystem, S3 (AWSSDK), and Azure Data Lake Storage Gen2 implementations.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AWSSDK.S3" />
+    <PackageReference Include="Azure.Storage.Files.DataLake" />
+    <PackageReference Include="Azure.Identity" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\IcebergSharp.Core\IcebergSharp.Core.csproj" />
+  </ItemGroup>
+
+</Project>

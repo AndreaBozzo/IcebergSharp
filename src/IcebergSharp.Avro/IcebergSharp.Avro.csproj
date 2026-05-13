@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net9.0;net8.0</TargetFrameworks>
+    <RootNamespace>IcebergSharp.Avro</RootNamespace>
+    <AssemblyName>IcebergSharp.Avro</AssemblyName>
+    <IsPackable>true</IsPackable>
+    <PackageId>IcebergSharp.Avro</PackageId>
+    <Description>Minimal Avro Object Container File reader specialized for Apache Iceberg manifest list and manifest files. Internal to IcebergSharp.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\IcebergSharp.Core\IcebergSharp.Core.csproj" />
+  </ItemGroup>
+
+</Project>

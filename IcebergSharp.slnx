@@ -1,0 +1,27 @@
+<Solution>
+  <Folder Name="/solution items/">
+    <File Path=".editorconfig" />
+    <File Path=".gitattributes" />
+    <File Path=".gitignore" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Build.targets" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+    <File Path="LICENSE-APACHE" />
+    <File Path="LICENSE-MIT" />
+    <File Path="NOTICE" />
+    <File Path="README.md" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/IcebergSharp.Arrow/IcebergSharp.Arrow.csproj" />
+    <Project Path="src/IcebergSharp.Avro/IcebergSharp.Avro.csproj" />
+    <Project Path="src/IcebergSharp.Catalog/IcebergSharp.Catalog.csproj" />
+    <Project Path="src/IcebergSharp.Core/IcebergSharp.Core.csproj" />
+    <Project Path="src/IcebergSharp.IO/IcebergSharp.IO.csproj" />
+    <Project Path="src/IcebergSharp.Reader/IcebergSharp.Reader.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/IcebergSharp.Integration/IcebergSharp.Integration.csproj" />
+    <Project Path="tests/IcebergSharp.Tests/IcebergSharp.Tests.csproj" />
+  </Folder>
+</Solution>

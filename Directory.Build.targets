@@ -1,0 +1,6 @@
+<Project>
+
+  <!-- Reserved for repo-wide MSBuild targets that must run AFTER each project's
+       own targets (e.g. custom Pack hooks, post-build copy steps). Empty for now. -->
+
+</Project>

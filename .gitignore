@@ -1,0 +1,58 @@
+# Build outputs
+bin/
+obj/
+out/
+artifacts/
+publish/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# IDE
+.vs/
+.vscode/*
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+
+# Rider
+.idea/
+*.sln.iml
+
+# NuGet
+*.nupkg
+*.snupkg
+.nuget/
+packages/
+!**/packages/build/
+
+# Test
+[Tt]est[Rr]esult*/
+*.coverage
+*.coveragexml
+coverage*.json
+coverage*.xml
+coverage*.info
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local environment
+.env
+.env.local
+*.local.json
+
+# Docker volumes for integration tests
+tests/IcebergSharp.Integration/.data/
+tests/IcebergSharp.Integration/.minio/
+tests/IcebergSharp.Integration/.polaris/
+
+# Generated
+src/IcebergSharp.Catalog/Rest/Generated/*.cs
+!src/IcebergSharp.Catalog/Rest/Generated/.gitkeep

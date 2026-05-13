@@ -1,0 +1,31 @@
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      microsoft-extensions:
+        patterns:
+          - "Microsoft.Extensions.*"
+      aws-sdk:
+        patterns:
+          - "AWSSDK.*"
+      azure-sdk:
+        patterns:
+          - "Azure.*"
+      test-stack:
+        patterns:
+          - "xunit*"
+          - "Microsoft.NET.Test.Sdk"
+          - "Shouldly"
+          - "coverlet.*"
+          - "Verify.*"
+          - "Testcontainers*"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

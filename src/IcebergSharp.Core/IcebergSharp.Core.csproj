@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net9.0;net8.0</TargetFrameworks>
+    <RootNamespace>IcebergSharp</RootNamespace>
+    <AssemblyName>IcebergSharp.Core</AssemblyName>
+    <IsPackable>true</IsPackable>
+    <PackageId>IcebergSharp.Core</PackageId>
+    <Description>Vendor-neutral .NET reader for Apache Iceberg tables — core spec types, schemas, table metadata, and expression DSL. Zero dependencies.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Text.Json" />
+  </ItemGroup>
+
+</Project>
