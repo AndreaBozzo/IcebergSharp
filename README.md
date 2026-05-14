@@ -1,6 +1,10 @@
-# IcebergSharp
+<p align="center">
+  <img src="docs/assets/logo.png" alt="IcebergSharp" width="640" />
+</p>
 
-> A vendor-neutral .NET reader for [Apache Iceberg](https://iceberg.apache.org) tables.
+<p align="center">
+  <em>A vendor-neutral .NET reader for <a href="https://iceberg.apache.org">Apache Iceberg</a> tables.</em>
+</p>
 
 [![CI](https://github.com/AndreaBozzo/IcebergSharp/actions/workflows/ci.yml/badge.svg)](https://github.com/AndreaBozzo/IcebergSharp/actions/workflows/ci.yml)
 [![Integration](https://github.com/AndreaBozzo/IcebergSharp/actions/workflows/integration.yml/badge.svg)](https://github.com/AndreaBozzo/IcebergSharp/actions/workflows/integration.yml)
