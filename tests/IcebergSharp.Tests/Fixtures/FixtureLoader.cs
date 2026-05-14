@@ -35,13 +35,12 @@ internal static class FixtureLoader
         var prefix = $"{_asmRoot}{directory.Replace('/', '.').Replace('\\', '.')}.";
         const string Ext = ".json";
 
-        return _asm.GetManifestResourceNames()
+        return [.. _asm.GetManifestResourceNames()
             .Where(n => n.StartsWith(prefix, StringComparison.Ordinal) && n.EndsWith(Ext, StringComparison.Ordinal))
             // Strip the dir prefix and the .json suffix; the rest is the bare
             // filename (no further dots in our fixtures, so this is safe).
             .Select(n => $"{directory}/{n.Substring(prefix.Length, n.Length - prefix.Length - Ext.Length)}{Ext}")
-            .OrderBy(p => p, StringComparer.Ordinal)
-            .ToArray();
+            .OrderBy(p => p, StringComparer.Ordinal)];
     }
 
     private static string ToResourceName(string relativePath)

@@ -55,7 +55,9 @@ services:
       - "8181:8181"
       - "8182:8182"
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8182/healthcheck"]
+      # Polaris is a Quarkus app — the health endpoint is /q/health, not /healthcheck.
+      # See apache/polaris site/content/guides/minio/docker-compose.yml.
+      test: ["CMD", "curl", "-f", "http://localhost:8182/q/health"]
       interval: 10s
       timeout: 5s
       retries: 12
