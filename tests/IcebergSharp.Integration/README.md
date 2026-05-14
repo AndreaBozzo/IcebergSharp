@@ -18,5 +18,5 @@ docker compose down -v
   warehouse pointing at `s3://warehouse/`.
 - Bootstrap credentials: realm `default-realm`, principal `root`, secret `s3cr3t`.
 - MinIO credentials: `minioadmin` / `minioadmin`.
-- The Polaris image tag is intentionally `:latest` for now; pin to a specific
-  release once we lock the compatibility matrix for v1.
+- The Polaris image is pinned to `apache/polaris:1.4.1`. Bump deliberately when
+  testing newer releases; do not float to `:latest`.

@@ -20,7 +20,7 @@ issues with concrete reproductions.
 ## Development setup
 
 ```bash
-git clone https://github.com/andreabozzo/IcebergSharp.git
+git clone https://github.com/AndreaBozzo/IcebergSharp.git
 cd IcebergSharp
 dotnet restore
 dotnet build

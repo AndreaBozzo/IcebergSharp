@@ -44,8 +44,8 @@
     <Company>IcebergSharp</Company>
     <Product>IcebergSharp</Product>
     <Copyright>Copyright (c) 2026 Andrea Bozzo and IcebergSharp contributors</Copyright>
-    <PackageProjectUrl>https://github.com/andreabozzo/IcebergSharp</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/andreabozzo/IcebergSharp</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/AndreaBozzo/IcebergSharp</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/AndreaBozzo/IcebergSharp</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>

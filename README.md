@@ -2,17 +2,30 @@
 
 > A vendor-neutral .NET reader for [Apache Iceberg](https://iceberg.apache.org) tables.
 
-[![CI](https://github.com/andreabozzo/IcebergSharp/actions/workflows/ci.yml/badge.svg)](https://github.com/andreabozzo/IcebergSharp/actions/workflows/ci.yml)
+[![CI](https://github.com/AndreaBozzo/IcebergSharp/actions/workflows/ci.yml/badge.svg)](https://github.com/AndreaBozzo/IcebergSharp/actions/workflows/ci.yml)
+[![Integration](https://github.com/AndreaBozzo/IcebergSharp/actions/workflows/integration.yml/badge.svg)](https://github.com/AndreaBozzo/IcebergSharp/actions/workflows/integration.yml)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)](#license)
 [![.NET](https://img.shields.io/badge/.NET-9.0%20%7C%208.0-512BD4)](#requirements)
+[![Iceberg spec](https://img.shields.io/badge/Iceberg-v2%20%7C%20v3-orange)](https://iceberg.apache.org/spec/)
 
-IcebergSharp lets .NET applications read Apache Iceberg tables directly from a REST
-catalog (Apache Polaris, Project Nessie, Snowflake Open Catalog, AWS Glue, lakekeeper,
-Unity Catalog) without going through Spark, Trino, or any JVM service.
+IcebergSharp lets .NET applications read [Apache Iceberg](https://iceberg.apache.org)
+tables directly from a REST catalog (Apache Polaris, Project Nessie, Snowflake Open
+Catalog, AWS Glue, lakekeeper, Unity Catalog) without going through Spark, Trino, or
+any JVM service.
 
-The library handles the things that make Iceberg interesting and hard to get right:
+It handles the things that make Iceberg interesting and hard to get right:
 field-id resolution for schema evolution, partition pruning at the manifest level,
 column-stats pruning at the data-file level, and time travel via snapshots.
+
+### My idea behind IcebergSharp
+
+Today, .NET teams that want to read Iceberg either spin up a JVM service (Spark
+Connect, Trino) and pay the latency / ops cost, or go through a query engine that
+doesn't expose Iceberg's metadata to them. There's no native client that gives a
+.NET app the same first-class access that `pyiceberg` gives Python or
+`iceberg-rust` gives Rust. IcebergSharp aims to be that client: read-only, no JVM,
+no embedded query engine — just metadata and Arrow batches you can hand to
+DuckDB.NET, ML.NET, or Power BI.
 
 > **Status:** Phase 0 — repository scaffolding only. No public API yet. See the
 > [roadmap](#roadmap) for what is coming and when.
@@ -21,33 +34,28 @@ column-stats pruning at the data-file level, and time travel via snapshots.
 
 ## Scope (what this library does and does NOT do)
 
-**In scope for v1:**
+**In scope for v1** — read-only Iceberg, focused on what analytical workloads actually
+need:
 
-- Read-only access to Iceberg tables.
-- REST Catalog client (spec-compliant, with dynamic endpoint discovery).
-- AWS Glue Iceberg REST endpoint (SigV4 auth).
-- Local, S3, and Azure Data Lake Storage Gen2 file IO.
+- Spec-compliant REST Catalog client with dynamic endpoint discovery; AWS Glue SigV4.
+- File IO for local, S3, and ADLS Gen2.
 - Parquet data files with field-id resolution.
 - Partition pruning, column-stats pruning, projection pushdown.
-- Time travel: scan any historical snapshot by id or timestamp.
-- Schema evolution: add column, drop column, rename column, type promotion.
-- Apache Arrow output adapter for zero-copy interop with DuckDB.NET / Polars.NET / ML.NET.
+- Time travel by snapshot id or timestamp.
+- Schema evolution: add / drop / rename column, type promotion.
+- Apache Arrow output for zero-copy interop with DuckDB.NET / Polars.NET / ML.NET.
 
-**Out of scope for v1 (explicit non-goals):**
+**Out of scope for v1** (load-bearing boundaries — re-discussing them risks turning
+the project into a half-finished engine instead of a focused reader):
 
-- ❌ **No write path.** No `CREATE TABLE`, no `INSERT`, no commits, no snapshot creation,
-  no manifest writing. Writing Iceberg correctly is ~70% of the engineering effort and
-  ~90% of the bugs in existing implementations. The goal of v1 is "read-only, done well."
-- ❌ **No merge-on-read / delete files.** v1 reads copy-on-write tables only. Position
-  and equality delete files are skipped with a clear warning. Most analytical workloads
-  on Iceberg are still COW-dominant.
-- ❌ **No Hive Metastore.** REST catalogs only. If you are on HMS, point an Iceberg REST
-  adapter at it and use IcebergSharp against the adapter.
-- ❌ **No bundled SQL engine.** IcebergSharp exposes `IAsyncEnumerable<RecordBatch>` and
-  Arrow streams; bring your own query layer (DuckDB.NET, Microsoft.Data.Analysis, etc.).
-
-These boundaries are load-bearing. Re-discussing them risks turning the project into a
-half-finished Iceberg engine instead of a focused, reliable reader.
+- ❌ **No write path.** No `CREATE TABLE`, `INSERT`, commits, or manifest writing.
+  Writing Iceberg correctly is ~70% of the engineering effort and ~90% of the bugs
+  in existing implementations. v1 is "read-only, done well."
+- ❌ **No merge-on-read / delete files.** COW tables only; delete files are skipped
+  with a warning. Most analytical Iceberg workloads remain COW-dominant.
+- ❌ **No Hive Metastore.** REST catalogs only — point an Iceberg REST adapter at HMS.
+- ❌ **No bundled SQL engine.** You get `IAsyncEnumerable<RecordBatch>` and Arrow
+  streams; bring your own query layer.
 
 ---
 
@@ -161,8 +169,8 @@ Catalog
                                 └─ DataFile[] (Parquet w/ field-id annotations)
 ```
 
-The reader's job is: given `catalog.LoadTable(...)`, walk this tree, apply partition +
-stats pruning, and stream rows from Parquet with correct field-id resolution.
+Given `catalog.LoadTable(...)`, the reader walks this tree, prunes by partition and
+column stats, and streams Parquet rows with field-id resolution.
 
 ---
 
