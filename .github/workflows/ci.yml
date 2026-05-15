@@ -43,6 +43,9 @@ jobs:
             9.0.x
 
       - name: NuGet package cache
+        # actions/cache can fail on Windows before restore even runs; keep the
+        # optimization on Unix runners and let Windows restore normally.
+        if: runner.os != 'Windows'
         uses: actions/cache@v5
         with:
           path: ~/.nuget/packages
