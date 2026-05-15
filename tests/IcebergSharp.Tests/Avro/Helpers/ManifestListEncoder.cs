@@ -76,7 +76,7 @@ internal static class ManifestListEncoder
 
     public static byte[] EncodeV1(IEnumerable<V1Entry> entries, string codec = "null")
     {
-        var enc = new MiniAvroEncoder(V1Schema, codec);
+        using var enc = new MiniAvroEncoder(V1Schema, codec);
         foreach (V1Entry e in entries)
         {
             enc.StartRecord();
@@ -94,7 +94,7 @@ internal static class ManifestListEncoder
 
     public static byte[] EncodeV2(IEnumerable<V2Entry> entries, string codec = "null")
     {
-        var enc = new MiniAvroEncoder(V2Schema, codec);
+        using var enc = new MiniAvroEncoder(V2Schema, codec);
         foreach (V2Entry e in entries)
         {
             enc.StartRecord();

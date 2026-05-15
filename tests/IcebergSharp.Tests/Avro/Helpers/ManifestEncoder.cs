@@ -107,7 +107,7 @@ internal static class ManifestEncoder
 
     public static byte[] EncodeV1(IEnumerable<V1Entry> entries, string codec = "null")
     {
-        var enc = new MiniAvroEncoder(V1Schema, codec, new Dictionary<string, byte[]>
+        using var enc = new MiniAvroEncoder(V1Schema, codec, new Dictionary<string, byte[]>
         {
             ["format-version"] = "1"u8.ToArray(),
         });
@@ -130,7 +130,7 @@ internal static class ManifestEncoder
 
     public static byte[] EncodeV2(IEnumerable<V2Entry> entries, string codec = "null")
     {
-        var enc = new MiniAvroEncoder(V2Schema, codec, new Dictionary<string, byte[]>
+        using var enc = new MiniAvroEncoder(V2Schema, codec, new Dictionary<string, byte[]>
         {
             ["format-version"] = "2"u8.ToArray(),
         });

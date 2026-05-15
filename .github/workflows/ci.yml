@@ -36,6 +36,8 @@ jobs:
         uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
+          # The SDK comes from global.json; these runtime installs are required
+          # because projects target net8.0 and net9.0.
           dotnet-version: |
             8.0.x
             9.0.x
@@ -80,6 +82,8 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
+          # dotnet format loads all target frameworks, so install both runtimes
+          # even though global.json chooses the SDK.
           dotnet-version: |
             8.0.x
             9.0.x

@@ -1,5 +1,6 @@
 using IcebergSharp.Avro.Internal.Decode;
 using IcebergSharp.Avro.Internal.Errors;
+using IcebergSharp.Avro.Internal.Schema;
 using Shouldly;
 using Xunit;
 
@@ -44,6 +45,14 @@ public sealed class BinaryDecoderTests
     {
         var bytes = EncodeLong((long)int.MaxValue + 1);
         ShouldThrowFromDecoder(bytes, static (ref d) => d.ReadInt());
+    }
+
+    [Fact]
+    public void NullableReaderReadIntOrNullWrapsLongOverflowAsAvroFormatException()
+    {
+        var bytes = EncodeLong((long)int.MaxValue + 1);
+        ShouldThrowFromDecoder(bytes, static (ref d) =>
+            NullableReader.ReadIntOrNull(ref d, new AvroPrimitive(AvroPrimitiveKind.Long)));
     }
 
     [Fact]

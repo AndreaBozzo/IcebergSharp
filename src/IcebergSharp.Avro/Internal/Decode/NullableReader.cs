@@ -80,13 +80,23 @@ internal static class NullableReader
         return schema switch
         {
             AvroPrimitive { Kind: AvroPrimitiveKind.Int } => decoder.ReadInt(),
-            AvroPrimitive { Kind: AvroPrimitiveKind.Long } => checked((int)decoder.ReadLong()),
+            AvroPrimitive { Kind: AvroPrimitiveKind.Long } => ToInt32(decoder.ReadLong(), "int-compatible long"),
             _ => throw new AvroFormatException($"expected int schema, got {schema.GetType().Name}"),
         };
     }
 
     public static int ReadIntRequiredOrZero(ref BinaryDecoder decoder, AvroSchema schema)
         => ReadIntOrNull(ref decoder, schema) ?? 0;
+
+    public static int ToInt32(long value, string fieldName)
+    {
+        if (value is < int.MinValue or > int.MaxValue)
+        {
+            throw new AvroFormatException($"{fieldName} value {value} is outside Int32 range");
+        }
+
+        return (int)value;
+    }
 
     public static bool? ReadBoolOrNull(ref BinaryDecoder decoder, AvroSchema schema)
     {

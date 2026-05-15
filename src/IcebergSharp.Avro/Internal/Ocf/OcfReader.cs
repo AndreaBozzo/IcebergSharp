@@ -15,9 +15,16 @@ namespace IcebergSharp.Avro.Internal.Ocf;
 /// </summary>
 internal sealed class OcfReader : IAsyncDisposable
 {
+    private const int _maxHeaderBlockSize = 16 * 1024 * 1024;
+    private const int _maxHeaderEntryCount = 1024;
+    private const int _maxHeaderKeyLength = 4096;
+    private const int _maxHeaderValueLength = 16 * 1024 * 1024;
+
     private readonly Stream _stream;
     private readonly bool _leaveOpen;
     private readonly int _maxBlockSize;
+    private readonly int _maxBlockRecordCount;
+    private readonly byte[] _singleByte = new byte[1];
 
     private byte[] _compressedBuffer = [];
     private byte[] _decompressedBuffer = [];
@@ -28,14 +35,16 @@ internal sealed class OcfReader : IAsyncDisposable
     private IBlockCodec? _codec;
     private bool _initialized;
 
-    public OcfReader(Stream stream, bool leaveOpen, int maxBlockSize)
+    public OcfReader(Stream stream, bool leaveOpen, int maxBlockSize, int maxBlockRecordCount = 1_000_000)
     {
         ArgumentNullException.ThrowIfNull(stream);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxBlockSize);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxBlockRecordCount);
 
         _stream = stream;
         _leaveOpen = leaveOpen;
         _maxBlockSize = maxBlockSize;
+        _maxBlockRecordCount = maxBlockRecordCount;
     }
 
     public OcfHeader Header => _header
@@ -103,9 +112,9 @@ internal sealed class OcfReader : IAsyncDisposable
             throw new AvroFormatException($"invalid block record count {recordCount}", blockStartOffset);
         }
 
-        if (recordCount > int.MaxValue)
+        if (recordCount > _maxBlockRecordCount)
         {
-            throw new AvroFormatException($"block record count {recordCount} exceeds supported maximum {int.MaxValue}", blockStartOffset);
+            throw new AvroFormatException($"block record count {recordCount} exceeds limit {_maxBlockRecordCount}", blockStartOffset);
         }
 
         if (byteSize <= 0 || byteSize > _maxBlockSize)
@@ -187,19 +196,33 @@ internal sealed class OcfReader : IAsyncDisposable
             long entries;
             if (count < 0)
             {
-                // Negative count: -count entries, followed by a byte-size header. We ignore the size.
+                if (count == long.MinValue)
+                {
+                    throw new AvroFormatException("OCF metadata block count is too small to negate", _streamOffset);
+                }
+
+                // Negative count: -count entries, followed by a non-negative byte-size header.
                 entries = -count;
-                _ = await ReadVarLongAsync(cancellationToken).ConfigureAwait(false);
+                var byteSize = await ReadVarLongAsync(cancellationToken).ConfigureAwait(false);
+                if (byteSize < 0 || byteSize > _maxHeaderBlockSize)
+                {
+                    throw new AvroFormatException($"invalid OCF metadata block byte size {byteSize}", _streamOffset);
+                }
             }
             else
             {
                 entries = count;
             }
 
+            if (entries > _maxHeaderEntryCount)
+            {
+                throw new AvroFormatException($"OCF metadata entry count {entries} exceeds limit {_maxHeaderEntryCount}", _streamOffset);
+            }
+
             for (long i = 0; i < entries; i++)
             {
-                var key = await ReadVarStringAsync(cancellationToken).ConfigureAwait(false);
-                var value = await ReadVarBytesAsync(cancellationToken).ConfigureAwait(false);
+                var key = await ReadVarStringAsync(_maxHeaderKeyLength, cancellationToken).ConfigureAwait(false);
+                var value = await ReadVarBytesAsync(_maxHeaderValueLength, cancellationToken).ConfigureAwait(false);
                 dict[key] = value;
             }
         }
@@ -247,8 +270,7 @@ internal sealed class OcfReader : IAsyncDisposable
     private async ValueTask<long?> TryReadVarLongAsync(CancellationToken cancellationToken)
     {
         // Returns null on clean EOF before any byte is read; otherwise reads a full varint.
-        var firstByte = new byte[1];
-        var n = await _stream.ReadAsync(firstByte.AsMemory(0, 1), cancellationToken).ConfigureAwait(false);
+        var n = await _stream.ReadAsync(_singleByte.AsMemory(0, 1), cancellationToken).ConfigureAwait(false);
         if (n == 0)
         {
             return null;
@@ -256,9 +278,10 @@ internal sealed class OcfReader : IAsyncDisposable
 
         _streamOffset += 1;
 
-        long value = firstByte[0] & 0x7F;
+        var firstByte = _singleByte[0];
+        long value = firstByte & 0x7F;
         var shift = 7;
-        if ((firstByte[0] & 0x80) != 0)
+        if ((firstByte & 0x80) != 0)
         {
             value |= await ReadRemainingVarLongAsync(shift, cancellationToken).ConfigureAwait(false);
         }
@@ -274,20 +297,20 @@ internal sealed class OcfReader : IAsyncDisposable
 
     private async ValueTask<long> ReadRemainingVarLongAsync(int initialShift, CancellationToken cancellationToken)
     {
-        var b = new byte[1];
         long acc = 0;
         var shift = initialShift;
         while (true)
         {
-            var n = await _stream.ReadAsync(b.AsMemory(0, 1), cancellationToken).ConfigureAwait(false);
+            var n = await _stream.ReadAsync(_singleByte.AsMemory(0, 1), cancellationToken).ConfigureAwait(false);
             if (n == 0)
             {
                 throw new AvroFormatException("truncated varint", _streamOffset);
             }
 
             _streamOffset += 1;
-            acc |= (long)(b[0] & 0x7F) << shift;
-            if ((b[0] & 0x80) == 0)
+            var b = _singleByte[0];
+            acc |= (long)(b & 0x7F) << shift;
+            if ((b & 0x80) == 0)
             {
                 return acc;
             }
@@ -300,7 +323,7 @@ internal sealed class OcfReader : IAsyncDisposable
         }
     }
 
-    private async ValueTask<string> ReadVarStringAsync(CancellationToken cancellationToken)
+    private async ValueTask<string> ReadVarStringAsync(int maxLength, CancellationToken cancellationToken)
     {
         var len = await ReadVarLongAsync(cancellationToken).ConfigureAwait(false);
         if (len < 0)
@@ -308,9 +331,9 @@ internal sealed class OcfReader : IAsyncDisposable
             throw new AvroFormatException($"negative string length {len}", _streamOffset);
         }
 
-        if (len > int.MaxValue)
+        if (len > maxLength)
         {
-            throw new AvroFormatException($"string length {len} exceeds supported maximum {int.MaxValue}", _streamOffset);
+            throw new AvroFormatException($"string length {len} exceeds supported maximum {maxLength}", _streamOffset);
         }
 
         if (len == 0)
@@ -322,7 +345,7 @@ internal sealed class OcfReader : IAsyncDisposable
         return Encoding.UTF8.GetString(buf);
     }
 
-    private async ValueTask<byte[]> ReadVarBytesAsync(CancellationToken cancellationToken)
+    private async ValueTask<byte[]> ReadVarBytesAsync(int maxLength, CancellationToken cancellationToken)
     {
         var len = await ReadVarLongAsync(cancellationToken).ConfigureAwait(false);
         if (len < 0)
@@ -330,9 +353,9 @@ internal sealed class OcfReader : IAsyncDisposable
             throw new AvroFormatException($"negative bytes length {len}", _streamOffset);
         }
 
-        if (len > int.MaxValue)
+        if (len > maxLength)
         {
-            throw new AvroFormatException($"bytes length {len} exceeds supported maximum {int.MaxValue}", _streamOffset);
+            throw new AvroFormatException($"bytes length {len} exceeds supported maximum {maxLength}", _streamOffset);
         }
 
         return len == 0 ? [] : await ReadExactAsync((int)len, cancellationToken).ConfigureAwait(false);

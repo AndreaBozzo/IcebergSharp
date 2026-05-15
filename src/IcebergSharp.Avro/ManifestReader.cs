@@ -25,7 +25,7 @@ public static class ManifestReader
         ArgumentNullException.ThrowIfNull(stream);
         options ??= new ManifestReadOptions();
 
-        await using var reader = new OcfReader(stream, options.LeaveOpen, options.MaxBlockSize);
+        await using var reader = new OcfReader(stream, options.LeaveOpen, options.MaxBlockSize, options.MaxBlockRecordCount);
         await reader.InitializeAsync(cancellationToken).ConfigureAwait(false);
 
         AvroSchema parsedSchema = AvroSchemaParser.Parse(reader.Header.SchemaJson);

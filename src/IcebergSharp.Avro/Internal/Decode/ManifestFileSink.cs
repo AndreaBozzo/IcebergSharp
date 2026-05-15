@@ -54,13 +54,13 @@ internal static class ManifestFileSink
                     addedSnapshotId = NullableReader.ReadLongRequiredOrZero(ref decoder, field.Schema);
                     break;
                 case IcebergFieldIds.AddedFilesCount:
-                    addedFilesCount = checked((int)NullableReader.ReadLongRequiredOrZero(ref decoder, field.Schema));
+                    addedFilesCount = ReadIntCount(ref decoder, field.Schema, "added_data_files_count");
                     break;
                 case IcebergFieldIds.ExistingFilesCount:
-                    existingFilesCount = checked((int)NullableReader.ReadLongRequiredOrZero(ref decoder, field.Schema));
+                    existingFilesCount = ReadIntCount(ref decoder, field.Schema, "existing_data_files_count");
                     break;
                 case IcebergFieldIds.DeletedFilesCount:
-                    deletedFilesCount = checked((int)NullableReader.ReadLongRequiredOrZero(ref decoder, field.Schema));
+                    deletedFilesCount = ReadIntCount(ref decoder, field.Schema, "deleted_data_files_count");
                     break;
                 case IcebergFieldIds.AddedRowsCount:
                     addedRowsCount = NullableReader.ReadLongRequiredOrZero(ref decoder, field.Schema);
@@ -147,6 +147,12 @@ internal static class ManifestFileSink
                 result.Add(DecodeFieldSummary(ref decoder, (AvroRecord)itemSchema));
             }
         }
+    }
+
+    private static int ReadIntCount(ref BinaryDecoder decoder, AvroSchema schema, string fieldName)
+    {
+        var value = NullableReader.ReadLongRequiredOrZero(ref decoder, schema);
+        return NullableReader.ToInt32(value, fieldName);
     }
 
     private static FieldSummary DecodeFieldSummary(ref BinaryDecoder decoder, AvroRecord rec)

@@ -145,7 +145,7 @@ internal sealed class MiniAvroEncoder : IDisposable
 
         _output.Write(_magic);
 
-        // Metadata map: encoded as one block with negative-count prefix (entry count + byte size), then 0.
+        // Metadata map: encoded as one positive-count block followed by the zero-count terminator.
         var keys = new List<KeyValuePair<string, byte[]>>
         {
             new("avro.schema", Encoding.UTF8.GetBytes(schemaJson)),
