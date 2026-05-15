@@ -36,11 +36,16 @@ jobs:
         uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
+          # The SDK comes from global.json; these runtime installs are required
+          # because projects target net8.0 and net9.0.
           dotnet-version: |
             8.0.x
             9.0.x
 
       - name: NuGet package cache
+        # actions/cache can fail on Windows before restore even runs; keep the
+        # optimization on Unix runners and let Windows restore normally.
+        if: runner.os != 'Windows'
         uses: actions/cache@v5
         with:
           path: ~/.nuget/packages
@@ -80,9 +85,23 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
+          # dotnet format loads all target frameworks, so install both runtimes
+          # even though global.json chooses the SDK.
+          dotnet-version: |
+            8.0.x
+            9.0.x
 
-      - name: Verify formatting
-        run: dotnet format IcebergSharp.slnx --verify-no-changes --severity info
+      - name: Restore
+        run: dotnet restore IcebergSharp.slnx
+
+      - name: Verify whitespace formatting
+        run: dotnet format whitespace IcebergSharp.slnx --verify-no-changes --no-restore
+
+      - name: Verify code style
+        run: dotnet format style IcebergSharp.slnx --verify-no-changes --severity info --no-restore
+
+      - name: Verify analyzer fixes
+        run: dotnet format analyzers IcebergSharp.slnx --verify-no-changes --severity info --no-restore
 
   pack:
     name: pack (dry run)
