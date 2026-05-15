@@ -80,9 +80,21 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
+          dotnet-version: |
+            8.0.x
+            9.0.x
 
-      - name: Verify formatting
-        run: dotnet format IcebergSharp.slnx --verify-no-changes --severity info
+      - name: Restore
+        run: dotnet restore IcebergSharp.slnx
+
+      - name: Verify whitespace formatting
+        run: dotnet format whitespace IcebergSharp.slnx --verify-no-changes --no-restore
+
+      - name: Verify code style
+        run: dotnet format style IcebergSharp.slnx --verify-no-changes --severity info --no-restore
+
+      - name: Verify analyzer fixes
+        run: dotnet format analyzers IcebergSharp.slnx --verify-no-changes --severity info --no-restore
 
   pack:
     name: pack (dry run)

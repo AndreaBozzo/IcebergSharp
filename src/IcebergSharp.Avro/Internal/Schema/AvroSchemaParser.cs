@@ -10,10 +10,11 @@ namespace IcebergSharp.Avro.Internal.Schema;
 /// <see cref="Utf8JsonReader"/> walk — AOT-safe, no DTOs, no reflection.
 /// </summary>
 /// <remarks>
-/// Only the constructs Iceberg manifests use are supported. Aliases, named-type
+/// Only the constructs Iceberg manifests use are supported. Named-type
 /// references across records, multi-branch unions other than <c>[null, T]</c>,
 /// defaults beyond <c>null</c>, and named-type registries are intentionally
-/// rejected — IcebergSharp.Avro is not a general-purpose Avro library.
+/// rejected. Aliases and unknown metadata are ignored — IcebergSharp.Avro is
+/// not a general-purpose Avro library.
 /// </remarks>
 internal static class AvroSchemaParser
 {
@@ -79,11 +80,13 @@ internal static class AvroSchemaParser
         // of which is "null".
         var branches = new List<AvroSchema>(2);
         var branchIsNull = new List<bool>(2);
+        var sawEndArray = false;
 
         while (reader.Read())
         {
             if (reader.TokenType == JsonTokenType.EndArray)
             {
+                sawEndArray = true;
                 break;
             }
 
@@ -91,6 +94,11 @@ internal static class AvroSchemaParser
             var isNull = branch is AvroPrimitive { Kind: AvroPrimitiveKind.Null };
             branches.Add(branch);
             branchIsNull.Add(isNull);
+        }
+
+        if (!sawEndArray)
+        {
+            throw new AvroFormatException("unexpected end of stream while reading Avro union");
         }
 
         if (branches.Count != 2 || branchIsNull.Count(b => b) != 1)
@@ -118,11 +126,13 @@ internal static class AvroSchemaParser
         int? elementId = null;
         int? keyId = null;
         int? valueId = null;
+        var sawEndObject = false;
 
         while (reader.Read())
         {
             if (reader.TokenType == JsonTokenType.EndObject)
             {
+                sawEndObject = true;
                 break;
             }
 
@@ -132,7 +142,10 @@ internal static class AvroSchemaParser
             }
 
             var prop = reader.GetString();
-            reader.Read();
+            if (!reader.Read())
+            {
+                throw new AvroFormatException("unexpected end of stream while reading Avro type object property");
+            }
 
             switch (prop)
             {
@@ -186,6 +199,11 @@ internal static class AvroSchemaParser
             }
         }
 
+        if (!sawEndObject)
+        {
+            throw new AvroFormatException("unexpected end of stream while reading Avro type object");
+        }
+
         if (typeTag is null)
         {
             throw new AvroFormatException("Avro type object is missing 'type'");
@@ -205,10 +223,16 @@ internal static class AvroSchemaParser
 
             if (reader.TokenType == JsonTokenType.PropertyName)
             {
-                reader.Read();
+                if (!reader.Read())
+                {
+                    throw new AvroFormatException("unexpected end of stream while skipping Avro type object property");
+                }
+
                 reader.Skip();
             }
         }
+
+        throw new AvroFormatException("unexpected end of stream while skipping Avro type object");
     }
 
     private static AvroSchema BuildFromTag(
@@ -258,6 +282,11 @@ internal static class AvroSchemaParser
                     throw new AvroFormatException("fixed schema requires 'name' and 'size'");
                 }
 
+                if (size <= 0)
+                {
+                    throw new AvroFormatException($"fixed schema size must be positive, got {size}");
+                }
+
                 return ApplyLogicalType(new AvroFixed(name, size.Value), logicalType, precision, scale);
 
             case "enum":
@@ -294,6 +323,24 @@ internal static class AvroSchemaParser
             _ => AvroLogicalType.None, // unknown logical types degrade to the underlying primitive
         };
 
+        if (kind == AvroLogicalType.None || !IsLogicalTypeCompatible(schema, kind))
+        {
+            return schema;
+        }
+
+        if (kind == AvroLogicalType.Decimal)
+        {
+            if (precision is null or <= 0)
+            {
+                throw new AvroFormatException("decimal logical type requires positive 'precision'");
+            }
+
+            if (scale is < 0 || scale > precision)
+            {
+                throw new AvroFormatException($"decimal logical type scale {scale} must be between 0 and precision {precision}");
+            }
+        }
+
         return schema switch
         {
             AvroPrimitive p => new AvroPrimitive(p.Kind)
@@ -309,6 +356,21 @@ internal static class AvroSchemaParser
                 DecimalScale = scale ?? 0,
             },
             _ => schema,
+        };
+    }
+
+    private static bool IsLogicalTypeCompatible(AvroSchema schema, AvroLogicalType logicalType)
+    {
+        return logicalType switch
+        {
+            AvroLogicalType.Decimal => schema is AvroPrimitive { Kind: AvroPrimitiveKind.Bytes } or AvroFixed,
+            AvroLogicalType.Date => schema is AvroPrimitive { Kind: AvroPrimitiveKind.Int },
+            AvroLogicalType.TimeMillis => schema is AvroPrimitive { Kind: AvroPrimitiveKind.Int },
+            AvroLogicalType.TimeMicros => schema is AvroPrimitive { Kind: AvroPrimitiveKind.Long },
+            AvroLogicalType.TimestampMillis => schema is AvroPrimitive { Kind: AvroPrimitiveKind.Long },
+            AvroLogicalType.TimestampMicros => schema is AvroPrimitive { Kind: AvroPrimitiveKind.Long },
+            AvroLogicalType.Uuid => schema is AvroPrimitive { Kind: AvroPrimitiveKind.String } or AvroFixed { Size: 16 },
+            _ => false,
         };
     }
 
@@ -388,7 +450,11 @@ internal static class AvroSchemaParser
             }
 
             var prop = reader.GetString();
-            reader.Read();
+            if (!reader.Read())
+            {
+                throw new AvroFormatException("unexpected end of stream while reading record field property");
+            }
+
             switch (prop)
             {
                 case "name": name = reader.GetString(); break;

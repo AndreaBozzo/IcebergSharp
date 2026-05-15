@@ -37,7 +37,16 @@ internal ref struct BinaryDecoder
         return b == 1;
     }
 
-    public int ReadInt() => unchecked((int)ReadLong());
+    public int ReadInt()
+    {
+        var value = ReadLong();
+        if (value is < int.MinValue or > int.MaxValue)
+        {
+            throw new AvroFormatException($"int value {value} is outside Int32 range");
+        }
+
+        return (int)value;
+    }
 
     public long ReadLong()
     {
@@ -94,6 +103,11 @@ internal ref struct BinaryDecoder
             throw new AvroFormatException($"negative bytes length {len}");
         }
 
+        if (len > int.MaxValue)
+        {
+            throw new AvroFormatException($"bytes length {len} exceeds supported maximum {int.MaxValue}");
+        }
+
         if (len == 0)
         {
             return [];
@@ -113,6 +127,11 @@ internal ref struct BinaryDecoder
 
     public ReadOnlySpan<byte> ReadFixed(int size)
     {
+        if (size < 0)
+        {
+            throw new AvroFormatException($"fixed size must be non-negative, got {size}");
+        }
+
         EnsureBytes(size);
         ReadOnlySpan<byte> span = _buffer.Slice(_position, size);
         _position += size;
@@ -130,8 +149,18 @@ internal ref struct BinaryDecoder
         var count = ReadLong();
         if (count < 0)
         {
+            if (count == long.MinValue)
+            {
+                throw new AvroFormatException("array/map block count is too small to negate");
+            }
+
             // Negative count means: -count items follow, prefixed with their byte size.
-            _ = ReadLong(); // byte size, ignored — we read records by element count.
+            var byteSize = ReadLong(); // byte size, ignored — we read records by element count.
+            if (byteSize < 0)
+            {
+                throw new AvroFormatException($"negative array/map block byte size {byteSize}");
+            }
+
             return -count;
         }
 
@@ -139,11 +168,16 @@ internal ref struct BinaryDecoder
     }
 
     /// <summary>Reads a union branch index (zigzag long).</summary>
-    public int ReadUnionBranch() => unchecked((int)ReadLong());
+    public int ReadUnionBranch() => ReadInt();
 
     private readonly void EnsureBytes(int count)
     {
-        if (_position + count > _buffer.Length)
+        if (count < 0)
+        {
+            throw new AvroFormatException($"byte count must be non-negative, got {count}");
+        }
+
+        if (count > _buffer.Length - _position)
         {
             throw new AvroFormatException($"truncated buffer (need {count} bytes, have {_buffer.Length - _position})");
         }

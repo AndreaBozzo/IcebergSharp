@@ -31,8 +31,10 @@ doesn't expose Iceberg's metadata to them. There's no native client that gives a
 no embedded query engine — just metadata and Arrow batches you can hand to
 DuckDB.NET, ML.NET, or Power BI.
 
-> **Status:** Phase 0 — repository scaffolding only. No public API yet. See the
-> [roadmap](#roadmap) for what is coming and when.
+> **Status:** Phase 2 development. Core Iceberg metadata parsing and stream-based
+> Avro manifest / manifest-list readers are implemented and covered by unit
+> tests. Catalog, scan planning, file IO, and Parquet data reads are still on the
+> roadmap.
 
 ---
 
@@ -133,6 +135,13 @@ var lastWeek = table.NewScan()
 See [docs/compatibility-matrix.md](docs/compatibility-matrix.md) for the up-to-date
 matrix of supported catalogs, table-format versions, and storage backends.
 
+Current implemented surface:
+
+- `IcebergSharp.Core`: Iceberg v1/v2 table metadata, schemas, partition specs,
+  sort orders, snapshots, and manifest domain models.
+- `IcebergSharp.Avro`: stream-based Avro OCF readers for Iceberg manifest lists
+  and manifests, including `null` and `deflate` codecs.
+
 Target servers for v1:
 
 - Apache Polaris (reference implementation)
@@ -148,8 +157,8 @@ Target servers for v1:
 | Phase | Weeks | Deliverable |
 | --- | --- | --- |
 | 0. Scaffolding | done | Repo, CI, license, solution layout |
-| 1. Core types & metadata | 1-2 | `Schema`, `TableMetadata`, JSON parser |
-| 2. Avro manifest reader | 3-4 | Custom mini Avro OCF reader for manifests |
+| 1. Core types & metadata | done | `Schema`, `TableMetadata`, JSON parser |
+| 2. Avro manifest reader | in progress | Custom mini Avro OCF reader for manifests |
 | 3. REST catalog client | 5-6 | OAuth2 / Bearer / SigV4, dynamic discovery |
 | 4. Scan planning & pruning | 7-8 | Partition + stats pruning, residual filters |
 | 5. Parquet + schema evolution | 9-10 | Field-id resolution, add/drop/rename column |
@@ -180,9 +189,9 @@ column stats, and streams Parquet rows with field-id resolution.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). The project is in early development — the
-fastest way to help is to try the prerelease packages once Phase 1 ships and report
-incompatibilities against your specific catalog.
+See [CONTRIBUTING.md](CONTRIBUTING.md). The project is in early development; the
+fastest way to help right now is to try the metadata and manifest readers against
+real Iceberg tables and report incompatible schemas, codecs, or manifest shapes.
 
 ---
 

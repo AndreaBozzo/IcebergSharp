@@ -1,6 +1,7 @@
 # Compatibility matrix
 
-> Last updated: Phase 0 — entries marked _planned_ are targets, not validated yet.
+> Last updated: Phase 2 development. Entries marked _planned_ are targets, not
+> validated yet.
 
 ## Catalogs
 
@@ -18,8 +19,8 @@
 
 | Spec version | Status |
 | --- | --- |
-| v1 | 🟡 planned for Phase 1 |
-| v2 | 🟡 planned for Phase 1 (primary target) |
+| v1 | ✅ metadata JSON + Avro manifests covered by unit fixtures |
+| v2 | ✅ metadata JSON + Avro manifests covered by unit fixtures |
 | v3 | 🟢 stretch goal — depends on spec stability |
 
 ## Storage backends
@@ -36,6 +37,7 @@
 
 | Format | Read | Write |
 | --- | --- | --- |
+| Iceberg manifest Avro OCF | ✅ `null` + `deflate` codecs | ⛔ out of scope for v1 |
 | Parquet | 🟡 planned for Phase 5 | ⛔ out of scope for v1 |
 | ORC | ⛔ out of scope for v1 | ⛔ out of scope for v1 |
 | Avro (data files, not manifests) | ⛔ out of scope for v1 | ⛔ out of scope for v1 |
@@ -44,6 +46,9 @@
 
 | Feature | Status |
 | --- | --- |
+| Table metadata JSON parsing | ✅ validated with v1/v2 fixtures |
+| Manifest-list reading | ✅ stream-based Avro OCF reader |
+| Manifest reading | ✅ stream-based Avro OCF reader |
 | Schema evolution (add / drop / rename / promote) | 🟡 planned for Phase 5 |
 | Partition spec evolution | 🟡 planned for Phase 4 |
 | Snapshot isolation / time travel | 🟡 planned for Phase 4 |

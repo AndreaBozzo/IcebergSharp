@@ -30,7 +30,7 @@ public sealed class Phase2SmokeTests
         //   table/snap-1.avro (manifest list)
         //   table/manifest-a.avro
         //   table/manifest-b.avro
-        var dir = Directory.CreateTempSubdirectory("icebergsharp-phase2-smoke-");
+        DirectoryInfo dir = Directory.CreateTempSubdirectory("icebergsharp-phase2-smoke-");
         try
         {
             var manifestAPath = Path.Combine(dir.FullName, "manifest-a.avro");
@@ -39,8 +39,8 @@ public sealed class Phase2SmokeTests
             var metaPath = Path.Combine(dir.FullName, "metadata.json");
 
             // ---- write two manifests (each has two data file entries) ----
-            byte[] manifestA = ManifestEncoder.EncodeV2(new[]
-            {
+            var manifestA = ManifestEncoder.EncodeV2(
+            [
                 new ManifestEncoder.V2Entry
                 {
                     Status = 1, SnapshotId = 1, SequenceNumber = 1, FileSequenceNumber = 1,
@@ -51,11 +51,11 @@ public sealed class Phase2SmokeTests
                     Status = 1, SnapshotId = 1, SequenceNumber = 1, FileSequenceNumber = 1,
                     Content = 0, FilePath = "s3://lake/d/a2.parquet", RecordCount = 200, FileSizeInBytes = 2000,
                 },
-            });
+            ]);
             await File.WriteAllBytesAsync(manifestAPath, manifestA);
 
-            byte[] manifestB = ManifestEncoder.EncodeV2(new[]
-            {
+            var manifestB = ManifestEncoder.EncodeV2(
+            [
                 new ManifestEncoder.V2Entry
                 {
                     Status = 1, SnapshotId = 1, SequenceNumber = 1, FileSequenceNumber = 1,
@@ -66,12 +66,12 @@ public sealed class Phase2SmokeTests
                     Status = 1, SnapshotId = 1, SequenceNumber = 1, FileSequenceNumber = 1,
                     Content = 0, FilePath = "s3://lake/d/b2.parquet", RecordCount = 75, FileSizeInBytes = 750,
                 },
-            });
+            ]);
             await File.WriteAllBytesAsync(manifestBPath, manifestB);
 
             // ---- write the manifest list pointing at both manifests ----
-            byte[] snap = ManifestListEncoder.EncodeV2(new[]
-            {
+            var snap = ManifestListEncoder.EncodeV2(
+            [
                 new ManifestListEncoder.V2Entry
                 {
                     ManifestPath = manifestAPath, ManifestLength = manifestA.Length,
@@ -88,7 +88,7 @@ public sealed class Phase2SmokeTests
                     AddedFilesCount = 2, ExistingFilesCount = 0, DeletedFilesCount = 0,
                     AddedRowsCount = 125, ExistingRowsCount = 0, DeletedRowsCount = 0,
                 },
-            });
+            ]);
             await File.WriteAllBytesAsync(snapPath, snap);
 
             // ---- write a TableMetadata pointing at the snapshot file ----

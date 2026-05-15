@@ -15,8 +15,8 @@ public sealed class ManifestListReaderTests
     [Fact]
     public async Task ReadsV1ManifestListNullCodec()
     {
-        var entries = new[]
-        {
+        ManifestListEncoder.V1Entry[] entries =
+        [
             new ManifestListEncoder.V1Entry
             {
                 ManifestPath = "s3://lake/m1.avro",
@@ -37,9 +37,9 @@ public sealed class ManifestListReaderTests
                 ExistingFilesCount = 3,
                 DeletedFilesCount = 1,
             },
-        };
+        ];
 
-        byte[] bytes = ManifestListEncoder.EncodeV1(entries);
+        var bytes = ManifestListEncoder.EncodeV1(entries);
         using var stream = new MemoryStream(bytes);
         List<ManifestFile> result = await ToListAsync(ManifestListReader.ReadAsync(stream));
 
@@ -58,8 +58,8 @@ public sealed class ManifestListReaderTests
     [Fact]
     public async Task ReadsV1ManifestListWithDeflateCodec()
     {
-        var entries = new[]
-        {
+        ManifestListEncoder.V1Entry[] entries =
+        [
             new ManifestListEncoder.V1Entry
             {
                 ManifestPath = "s3://lake/compressed.avro",
@@ -70,9 +70,9 @@ public sealed class ManifestListReaderTests
                 ExistingFilesCount = 5,
                 DeletedFilesCount = 0,
             },
-        };
+        ];
 
-        byte[] bytes = ManifestListEncoder.EncodeV1(entries, codec: "deflate");
+        var bytes = ManifestListEncoder.EncodeV1(entries, codec: "deflate");
         using var stream = new MemoryStream(bytes);
         List<ManifestFile> result = await ToListAsync(ManifestListReader.ReadAsync(stream));
 
@@ -85,8 +85,8 @@ public sealed class ManifestListReaderTests
     [Fact]
     public async Task ReadsV2ManifestListWithMixedContent()
     {
-        var entries = new[]
-        {
+        ManifestListEncoder.V2Entry[] entries =
+        [
             new ManifestListEncoder.V2Entry
             {
                 ManifestPath = "s3://lake/data-1.avro",
@@ -135,9 +135,9 @@ public sealed class ManifestListReaderTests
                 ExistingRowsCount = 0,
                 DeletedRowsCount = 0,
             },
-        };
+        ];
 
-        byte[] bytes = ManifestListEncoder.EncodeV2(entries, codec: "deflate");
+        var bytes = ManifestListEncoder.EncodeV2(entries, codec: "deflate");
         using var stream = new MemoryStream(bytes);
         List<ManifestFile> result = await ToListAsync(ManifestListReader.ReadAsync(stream));
 
@@ -151,8 +151,8 @@ public sealed class ManifestListReaderTests
     [Fact]
     public async Task StreamCanBeReplayedAfterPositionReset()
     {
-        var entries = new[]
-        {
+        ManifestListEncoder.V1Entry[] entries =
+        [
             new ManifestListEncoder.V1Entry
             {
                 ManifestPath = "s3://lake/m.avro",
@@ -163,9 +163,9 @@ public sealed class ManifestListReaderTests
                 ExistingFilesCount = 0,
                 DeletedFilesCount = 0,
             },
-        };
+        ];
 
-        byte[] bytes = ManifestListEncoder.EncodeV1(entries);
+        var bytes = ManifestListEncoder.EncodeV1(entries);
         using var stream = new MemoryStream(bytes);
 
         List<ManifestFile> first = await ToListAsync(ManifestListReader.ReadAsync(stream, new ManifestListReadOptions { LeaveOpen = true }));

@@ -15,7 +15,7 @@ internal static class ManifestFileSink
         string? manifestPath = null;
         long manifestLength = 0;
         var partitionSpecId = 0;
-        var content = ManifestContent.Data;
+        ManifestContent content = ManifestContent.Data;
         long sequenceNumber = 0;
         long minSequenceNumber = 0;
         long addedSnapshotId = 0;
@@ -114,21 +114,18 @@ internal static class ManifestFileSink
             return [];
         }
 
-        if (schema is not AvroArray arr || arr.Items is not AvroRecord rec)
+        if (schema is not AvroArray arr)
         {
-            // Some writers wrap the field_summary record in [null, record] inside the array's items.
-            AvroSchema items = (schema as AvroArray)?.Items
-                ?? throw new AvroFormatException("partitions field must be array<field_summary>");
-            if (items is AvroUnion innerUnion && innerUnion.NonNull is AvroRecord innerRec)
-            {
-                rec = innerRec;
-                arr = (AvroArray)schema;
-            }
-            else
-            {
-                throw new AvroFormatException("partitions array element must be a field_summary record");
-            }
+            throw new AvroFormatException("partitions field must be array<field_summary>");
         }
+
+        // Some writers wrap the field_summary record in [null, record] inside the array's items.
+        _ = arr.Items switch
+        {
+            AvroRecord => true,
+            AvroUnion { NonNull: AvroRecord } => true,
+            _ => throw new AvroFormatException("partitions array element must be a field_summary record"),
+        };
 
         var result = new List<FieldSummary>();
         while (true)

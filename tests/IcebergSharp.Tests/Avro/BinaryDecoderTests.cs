@@ -1,4 +1,5 @@
 using IcebergSharp.Avro.Internal.Decode;
+using IcebergSharp.Avro.Internal.Errors;
 using Shouldly;
 using Xunit;
 
@@ -39,6 +40,13 @@ public sealed class BinaryDecoderTests
     }
 
     [Fact]
+    public void ReadIntRejectsOutOfRangeValue()
+    {
+        var bytes = EncodeLong((long)int.MaxValue + 1);
+        ShouldThrowFromDecoder(bytes, static (ref d) => d.ReadInt());
+    }
+
+    [Fact]
     public void ReadBooleanAcceptsZeroAndOne()
     {
         byte[] bytes = [0x00, 0x01];
@@ -51,7 +59,7 @@ public sealed class BinaryDecoderTests
     public void ReadBooleanRejectsOtherValues()
     {
         byte[] bytes = [0x02];
-        ShouldThrowFromDecoder(bytes, static (ref BinaryDecoder d) => d.ReadBoolean());
+        ShouldThrowFromDecoder(bytes, static (ref d) => d.ReadBoolean());
     }
 
     [Fact]
@@ -97,8 +105,15 @@ public sealed class BinaryDecoderTests
         byte[] bytes = [(byte)(payload.Length << 1), .. payload];
 
         var decoder = new BinaryDecoder(bytes);
-        byte[] result = decoder.ReadBytesSpan().ToArray();
+        var result = decoder.ReadBytesSpan().ToArray();
         result.ShouldBe(payload);
+    }
+
+    [Fact]
+    public void ReadBytesRejectsLengthBeyondInt32()
+    {
+        var bytes = EncodeLong((long)int.MaxValue + 1);
+        ShouldThrowFromDecoder(bytes, static (ref d) => d.ReadBytesSpan().ToArray());
     }
 
     [Fact]
@@ -116,6 +131,13 @@ public sealed class BinaryDecoderTests
         var decoder = new BinaryDecoder(bytes);
         decoder.ReadBlockCount().ShouldBe(3);
         decoder.EndOfBuffer.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void ReadBlockCountRejectsNegativeByteSizeHeader()
+    {
+        byte[] bytes = [0x01, 0x01];
+        ShouldThrowFromDecoder(bytes, static (ref d) => d.ReadBlockCount());
     }
 
     [Fact]
@@ -140,31 +162,45 @@ public sealed class BinaryDecoderTests
     public void ReadLongTruncatedVarintThrows()
     {
         byte[] bytes = [0x80];
-        ShouldThrowFromDecoder(bytes, static (ref BinaryDecoder d) => d.ReadLong());
+        ShouldThrowFromDecoder(bytes, static (ref d) => d.ReadLong());
     }
 
     [Fact]
     public void ReadFixedTruncatedThrows()
     {
         byte[] bytes = [0x01, 0x02];
-        ShouldThrowFromDecoder(bytes, static (ref BinaryDecoder d) => d.ReadFixed(5).ToArray());
+        ShouldThrowFromDecoder(bytes, static (ref d) => d.ReadFixed(5).ToArray());
+    }
+
+    [Fact]
+    public void ReadFixedRejectsNegativeSize()
+    {
+        byte[] bytes = [0x01, 0x02];
+        ShouldThrowFromDecoder(bytes, static (ref d) => d.ReadFixed(-1).ToArray());
     }
 
     private delegate void DecoderAction(ref BinaryDecoder d);
 
     private static void ShouldThrowFromDecoder(byte[] bytes, DecoderAction action)
     {
-        var threw = false;
-        try
+        Should.Throw<AvroFormatException>(() =>
         {
             var decoder = new BinaryDecoder(bytes);
             action(ref decoder);
-        }
-        catch (Exception)
+        });
+    }
+
+    private static byte[] EncodeLong(long value)
+    {
+        var bytes = new List<byte>();
+        var zz = (ulong)((value << 1) ^ (value >> 63));
+        while ((zz & ~0x7FUL) != 0)
         {
-            threw = true;
+            bytes.Add((byte)((zz & 0x7F) | 0x80));
+            zz >>= 7;
         }
 
-        threw.ShouldBeTrue();
+        bytes.Add((byte)zz);
+        return [.. bytes];
     }
 }

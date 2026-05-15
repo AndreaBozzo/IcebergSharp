@@ -50,6 +50,18 @@ public sealed class AvroSchemaParserTests
     }
 
     [Fact]
+    public void ParseRejectsTruncatedUnion()
+    {
+        Should.Throw<Exception>(() => AvroSchemaParser.Parse("""[ "null", "long" """));
+    }
+
+    [Fact]
+    public void ParseRejectsTruncatedObject()
+    {
+        Should.Throw<Exception>(() => AvroSchemaParser.Parse("""{ "type": "long" """));
+    }
+
+    [Fact]
     public void ParseRecordWithFieldIds()
     {
         const string Json = """
@@ -98,6 +110,26 @@ public sealed class AvroSchemaParserTests
     }
 
     [Fact]
+    public void ParseRejectsDecimalLogicalTypeWithoutPrecision()
+    {
+        const string Json = """
+        { "type": "bytes", "logicalType": "decimal", "scale": 2 }
+        """;
+
+        Should.Throw<Exception>(() => AvroSchemaParser.Parse(Json));
+    }
+
+    [Fact]
+    public void ParseRejectsNonPositiveFixedSize()
+    {
+        const string Json = """
+        { "type": "fixed", "name": "empty", "size": 0 }
+        """;
+
+        Should.Throw<Exception>(() => AvroSchemaParser.Parse(Json));
+    }
+
+    [Fact]
     public void ParseTimestampMicrosLogicalType()
     {
         const string Json = """
@@ -107,6 +139,18 @@ public sealed class AvroSchemaParserTests
         var schema = (AvroPrimitive)AvroSchemaParser.Parse(Json);
         schema.Kind.ShouldBe(AvroPrimitiveKind.Long);
         schema.LogicalType.ShouldBe(AvroLogicalType.TimestampMicros);
+    }
+
+    [Fact]
+    public void ParseIgnoresLogicalTypeOnWrongPhysicalType()
+    {
+        const string Json = """
+        { "type": "long", "logicalType": "uuid" }
+        """;
+
+        var schema = (AvroPrimitive)AvroSchemaParser.Parse(Json);
+        schema.Kind.ShouldBe(AvroPrimitiveKind.Long);
+        schema.LogicalType.ShouldBe(AvroLogicalType.None);
     }
 
     [Fact]

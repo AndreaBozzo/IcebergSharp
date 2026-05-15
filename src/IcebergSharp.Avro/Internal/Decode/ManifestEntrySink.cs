@@ -35,7 +35,7 @@ internal sealed class ManifestEntrySink
 
     public ManifestEntry Decode(ref BinaryDecoder decoder)
     {
-        var status = ManifestEntryStatus.Existing;
+        ManifestEntryStatus status = ManifestEntryStatus.Existing;
         long? snapshotId = null;
         long? sequenceNumber = null;
         long? fileSequenceNumber = null;
@@ -86,7 +86,7 @@ internal sealed class ManifestEntrySink
             throw new AvroFormatException("data_file must be a record");
         }
 
-        var content = DataFileContent.Data;
+        DataFileContent content = DataFileContent.Data;
         string? filePath = null;
         string? fileFormat = null;
         PartitionValues partition = PartitionValues.Empty;

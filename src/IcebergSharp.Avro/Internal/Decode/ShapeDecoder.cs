@@ -156,7 +156,7 @@ internal static class ShapeDecoder
         switch (p.LogicalType)
         {
             case AvroLogicalType.Date:
-                return DateOnly.FromDayNumber(EpochDayNumber + decoder.ReadInt());
+                return DateOnly.FromDayNumber(_epochDayNumber + decoder.ReadInt());
 
             case AvroLogicalType.TimeMicros:
                 {
@@ -268,5 +268,5 @@ internal static class ShapeDecoder
         return new Guid(shuffled);
     }
 
-    private static readonly int EpochDayNumber = new DateOnly(1970, 1, 1).DayNumber;
+    private static readonly int _epochDayNumber = new DateOnly(1970, 1, 1).DayNumber;
 }

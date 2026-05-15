@@ -10,8 +10,8 @@ public sealed class ManifestReaderTests
     [Fact]
     public async Task ReadsV1ManifestWithMixedStatus()
     {
-        var entries = new[]
-        {
+        ManifestEncoder.V1Entry[] entries =
+        [
             new ManifestEncoder.V1Entry
             {
                 Status = 1, // Added
@@ -44,9 +44,9 @@ public sealed class ManifestReaderTests
                 RecordCount = 50,
                 FileSizeInBytes = 250_000,
             },
-        };
+        ];
 
-        byte[] bytes = ManifestEncoder.EncodeV1(entries);
+        var bytes = ManifestEncoder.EncodeV1(entries);
         using var stream = new MemoryStream(bytes);
         List<ManifestEntry> result = await ToListAsync(ManifestReader.ReadAsync(stream));
 
@@ -81,7 +81,7 @@ public sealed class ManifestReaderTests
             UpperBounds = new() { { 1, [0x00, 0x00, 0x03, 0xE8] } },
         };
 
-        byte[] bytes = ManifestEncoder.EncodeV2(new[] { entry });
+        var bytes = ManifestEncoder.EncodeV2([entry]);
         using var stream = new MemoryStream(bytes);
         List<ManifestEntry> result = await ToListAsync(ManifestReader.ReadAsync(stream));
 
@@ -102,8 +102,8 @@ public sealed class ManifestReaderTests
     [Fact]
     public async Task ReadsV2DeleteContentEntriesUnfiltered()
     {
-        var entries = new[]
-        {
+        ManifestEncoder.V2Entry[] entries =
+        [
             new ManifestEncoder.V2Entry
             {
                 Status = 1, SnapshotId = 100, SequenceNumber = 1, FileSequenceNumber = 1,
@@ -118,9 +118,9 @@ public sealed class ManifestReaderTests
                 FilePath = "s3://lake/deletes/e.parquet",
                 RecordCount = 5, FileSizeInBytes = 2000,
             },
-        };
+        ];
 
-        byte[] bytes = ManifestEncoder.EncodeV2(entries, codec: "deflate");
+        var bytes = ManifestEncoder.EncodeV2(entries, codec: "deflate");
         using var stream = new MemoryStream(bytes);
         List<ManifestEntry> result = await ToListAsync(ManifestReader.ReadAsync(stream));
 
@@ -134,11 +134,13 @@ public sealed class ManifestReaderTests
     {
         var entry = new ManifestEncoder.V1Entry
         {
-            Status = 1, SnapshotId = 1,
+            Status = 1,
+            SnapshotId = 1,
             FilePath = "s3://lake/x.parquet",
-            RecordCount = 1, FileSizeInBytes = 1,
+            RecordCount = 1,
+            FileSizeInBytes = 1,
         };
-        byte[] bytes = ManifestEncoder.EncodeV1(new[] { entry });
+        var bytes = ManifestEncoder.EncodeV1([entry]);
         using var stream = new MemoryStream(bytes);
         List<ManifestEntry> first = await ToListAsync(ManifestReader.ReadAsync(stream, new ManifestReadOptions { LeaveOpen = true }));
         stream.Position = 0;

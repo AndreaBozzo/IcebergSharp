@@ -25,11 +25,11 @@ internal sealed class MiniAvroEncoder : IDisposable
     }
 
     private static readonly byte[] _magic = "Obj\x01"u8.ToArray();
-    private static readonly byte[] _sync = new byte[]
-    {
+    private static readonly byte[] _sync =
+    [
         0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17,
         0x18, 0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F,
-    };
+    ];
 
     private readonly MemoryStream _output = new();
     private readonly MemoryStream _blockBody = new();
@@ -124,8 +124,8 @@ internal sealed class MiniAvroEncoder : IDisposable
             return;
         }
 
-        byte[] body = _blockBody.ToArray();
-        byte[] payload = _codec == "deflate" ? Deflate(body) : body;
+        var body = _blockBody.ToArray();
+        var payload = _codec == "deflate" ? Deflate(body) : body;
 
         WriteVarLong(_output, _recordCount);
         WriteVarLong(_output, payload.Length);

@@ -103,6 +103,11 @@ internal sealed class OcfReader : IAsyncDisposable
             throw new AvroFormatException($"invalid block record count {recordCount}", blockStartOffset);
         }
 
+        if (recordCount > int.MaxValue)
+        {
+            throw new AvroFormatException($"block record count {recordCount} exceeds supported maximum {int.MaxValue}", blockStartOffset);
+        }
+
         if (byteSize <= 0 || byteSize > _maxBlockSize)
         {
             throw new AvroFormatException($"invalid block byte size {byteSize} (max {_maxBlockSize})", blockStartOffset);
@@ -123,7 +128,7 @@ internal sealed class OcfReader : IAsyncDisposable
             throw new AvroFormatException($"decompressed block size {_currentBlockLength} exceeds limit {_maxBlockSize}", blockStartOffset);
         }
 
-        _currentRecordCount = checked((int)recordCount);
+        _currentRecordCount = (int)recordCount;
 
         // Verify the trailing sync marker.
         var sync = await ReadExactAsync(OcfHeader.SyncMarkerSize, cancellationToken).ConfigureAwait(false);
@@ -263,13 +268,8 @@ internal sealed class OcfReader : IAsyncDisposable
 
     private async ValueTask<long> ReadVarLongAsync(CancellationToken cancellationToken)
     {
-        var v = await TryReadVarLongAsync(cancellationToken).ConfigureAwait(false);
-        if (v is null)
-        {
-            throw new AvroFormatException("unexpected EOF while reading varint", _streamOffset);
-        }
-
-        return v.Value;
+        var v = await TryReadVarLongAsync(cancellationToken).ConfigureAwait(false) ?? throw new AvroFormatException("unexpected EOF while reading varint", _streamOffset);
+        return v;
     }
 
     private async ValueTask<long> ReadRemainingVarLongAsync(int initialShift, CancellationToken cancellationToken)
@@ -308,6 +308,11 @@ internal sealed class OcfReader : IAsyncDisposable
             throw new AvroFormatException($"negative string length {len}", _streamOffset);
         }
 
+        if (len > int.MaxValue)
+        {
+            throw new AvroFormatException($"string length {len} exceeds supported maximum {int.MaxValue}", _streamOffset);
+        }
+
         if (len == 0)
         {
             return string.Empty;
@@ -323,6 +328,11 @@ internal sealed class OcfReader : IAsyncDisposable
         if (len < 0)
         {
             throw new AvroFormatException($"negative bytes length {len}", _streamOffset);
+        }
+
+        if (len > int.MaxValue)
+        {
+            throw new AvroFormatException($"bytes length {len} exceeds supported maximum {int.MaxValue}", _streamOffset);
         }
 
         return len == 0 ? [] : await ReadExactAsync((int)len, cancellationToken).ConfigureAwait(false);

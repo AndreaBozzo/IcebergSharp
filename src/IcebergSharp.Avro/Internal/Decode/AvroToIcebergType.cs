@@ -29,33 +29,25 @@ internal static class AvroToIcebergType
 
     private static IcebergType ResolvePrimitive(AvroPrimitive p)
     {
-        switch (p.LogicalType)
+        return p.LogicalType switch
         {
-            case AvroLogicalType.Date:
-                return DateType.Instance;
-            case AvroLogicalType.TimeMicros:
-            case AvroLogicalType.TimeMillis:
-                return TimeType.Instance;
-            case AvroLogicalType.TimestampMicros:
-                return TimestampTzType.Instance;
-            case AvroLogicalType.TimestampMillis:
-                return TimestampType.Instance;
-            case AvroLogicalType.Uuid:
-                return UuidType.Instance;
-            case AvroLogicalType.Decimal:
-                return new DecimalType(p.DecimalPrecision, p.DecimalScale);
-        }
-
-        return p.Kind switch
-        {
-            AvroPrimitiveKind.Boolean => BooleanType.Instance,
-            AvroPrimitiveKind.Int => IntType.Instance,
-            AvroPrimitiveKind.Long => LongType.Instance,
-            AvroPrimitiveKind.Float => FloatType.Instance,
-            AvroPrimitiveKind.Double => DoubleType.Instance,
-            AvroPrimitiveKind.Bytes => BinaryType.Instance,
-            AvroPrimitiveKind.String => StringType.Instance,
-            _ => throw new NotSupportedException($"unsupported Avro primitive {p.Kind} for partition column"),
+            AvroLogicalType.Date => DateType.Instance,
+            AvroLogicalType.TimeMicros or AvroLogicalType.TimeMillis => TimeType.Instance,
+            AvroLogicalType.TimestampMicros => TimestampTzType.Instance,
+            AvroLogicalType.TimestampMillis => TimestampType.Instance,
+            AvroLogicalType.Uuid => UuidType.Instance,
+            AvroLogicalType.Decimal => new DecimalType(p.DecimalPrecision, p.DecimalScale),
+            _ => p.Kind switch
+            {
+                AvroPrimitiveKind.Boolean => BooleanType.Instance,
+                AvroPrimitiveKind.Int => IntType.Instance,
+                AvroPrimitiveKind.Long => LongType.Instance,
+                AvroPrimitiveKind.Float => FloatType.Instance,
+                AvroPrimitiveKind.Double => DoubleType.Instance,
+                AvroPrimitiveKind.Bytes => BinaryType.Instance,
+                AvroPrimitiveKind.String => StringType.Instance,
+                _ => throw new NotSupportedException($"unsupported Avro primitive {p.Kind} for partition column"),
+            },
         };
     }
 

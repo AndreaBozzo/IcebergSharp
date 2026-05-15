@@ -46,53 +46,35 @@ internal abstract class AvroSchema
     public int DecimalScale { get; init; }
 }
 
-internal sealed class AvroPrimitive : AvroSchema
+internal sealed class AvroPrimitive(AvroPrimitiveKind kind) : AvroSchema
 {
-    public AvroPrimitiveKind Kind { get; }
-
-    public AvroPrimitive(AvroPrimitiveKind kind) => Kind = kind;
+    public AvroPrimitiveKind Kind { get; } = kind;
 }
 
-internal sealed class AvroFixed : AvroSchema
+internal sealed class AvroFixed(string name, int size) : AvroSchema
 {
-    public string Name { get; }
-    public int Size { get; }
-
-    public AvroFixed(string name, int size)
-    {
-        Name = name;
-        Size = size;
-    }
+    public string Name { get; } = name;
+    public int Size { get; } = size;
 }
 
-internal sealed class AvroEnum : AvroSchema
+internal sealed class AvroEnum(string name, IReadOnlyList<string> symbols) : AvroSchema
 {
-    public string Name { get; }
-    public IReadOnlyList<string> Symbols { get; }
-
-    public AvroEnum(string name, IReadOnlyList<string> symbols)
-    {
-        Name = name;
-        Symbols = new ReadOnlyCollection<string>([.. symbols]);
-    }
+    public string Name { get; } = name;
+    public IReadOnlyList<string> Symbols { get; } = new ReadOnlyCollection<string>([.. symbols]);
 }
 
-internal sealed class AvroArray : AvroSchema
+internal sealed class AvroArray(AvroSchema items) : AvroSchema
 {
-    public AvroSchema Items { get; }
+    public AvroSchema Items { get; } = items;
     /// <summary>Iceberg field-id of the array element, when present.</summary>
     public int? ElementId { get; init; }
-
-    public AvroArray(AvroSchema items) => Items = items;
 }
 
-internal sealed class AvroMap : AvroSchema
+internal sealed class AvroMap(AvroSchema values) : AvroSchema
 {
-    public AvroSchema Values { get; }
+    public AvroSchema Values { get; } = values;
     public int? KeyId { get; init; }
     public int? ValueId { get; init; }
-
-    public AvroMap(AvroSchema values) => Values = values;
 }
 
 /// <summary>
@@ -100,45 +82,26 @@ internal sealed class AvroMap : AvroSchema
 /// one branch is <c>null</c> — i.e. <c>[null, T]</c> or <c>[T, null]</c>. The
 /// parser rejects everything else.
 /// </summary>
-internal sealed class AvroUnion : AvroSchema
+internal sealed class AvroUnion(AvroSchema nonNull, int nullBranchIndex) : AvroSchema
 {
-    public AvroSchema NonNull { get; }
+    public AvroSchema NonNull { get; } = nonNull;
     /// <summary>Zero-based index of the null branch in the encoded union.</summary>
-    public int NullBranchIndex { get; }
-
-    public AvroUnion(AvroSchema nonNull, int nullBranchIndex)
-    {
-        NonNull = nonNull;
-        NullBranchIndex = nullBranchIndex;
-    }
+    public int NullBranchIndex { get; } = nullBranchIndex;
 
     /// <summary>Zero-based index of the non-null branch in the encoded union.</summary>
     public int NonNullBranchIndex => NullBranchIndex == 0 ? 1 : 0;
 }
 
-internal sealed class AvroRecord : AvroSchema
+internal sealed class AvroRecord(string name, IReadOnlyList<AvroRecordField> fields) : AvroSchema
 {
-    public string Name { get; }
-    public IReadOnlyList<AvroRecordField> Fields { get; }
-
-    public AvroRecord(string name, IReadOnlyList<AvroRecordField> fields)
-    {
-        Name = name;
-        Fields = new ReadOnlyCollection<AvroRecordField>([.. fields]);
-    }
+    public string Name { get; } = name;
+    public IReadOnlyList<AvroRecordField> Fields { get; } = new ReadOnlyCollection<AvroRecordField>([.. fields]);
 }
 
-internal sealed class AvroRecordField
+internal sealed class AvroRecordField(string name, AvroSchema schema, int? fieldId)
 {
-    public string Name { get; }
-    public AvroSchema Schema { get; }
+    public string Name { get; } = name;
+    public AvroSchema Schema { get; } = schema;
     /// <summary>Iceberg <c>field-id</c> JSON property — the stable key the decoder routes on.</summary>
-    public int? FieldId { get; }
-
-    public AvroRecordField(string name, AvroSchema schema, int? fieldId)
-    {
-        Name = name;
-        Schema = schema;
-        FieldId = fieldId;
-    }
+    public int? FieldId { get; } = fieldId;
 }
