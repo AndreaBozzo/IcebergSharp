@@ -17,11 +17,6 @@
     <PackageVersion Include="Apache.Arrow" Version="20.0.0" />
   </ItemGroup>
 
-  <ItemGroup Label="HTTP / REST client">
-    <PackageVersion Include="Microsoft.Extensions.Http" Version="10.0.8" />
-    <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="10.6.0" />
-  </ItemGroup>
-
   <ItemGroup Label="Cloud storage">
     <PackageVersion Include="AWSSDK.S3" Version="4.0.23.1" />
     <PackageVersion Include="AWSSDK.Core" Version="4.0.6.2" />
@@ -42,7 +37,6 @@
     <PackageVersion Include="xunit" Version="2.9.2" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="2.8.2" />
     <PackageVersion Include="Shouldly" Version="4.3.0" />
-    <PackageVersion Include="Verify.Xunit" Version="28.0.0" />
     <PackageVersion Include="coverlet.collector" Version="6.0.2" />
     <PackageVersion Include="Testcontainers" Version="4.0.0" />
     <PackageVersion Include="Testcontainers.Minio" Version="4.0.0" />

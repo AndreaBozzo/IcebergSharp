@@ -17,6 +17,9 @@ the 0.x line may include breaking changes; they will always be called out under
 - Phase 2 Avro manifest reading: stream-based manifest-list and manifest readers,
   Avro OCF `null` / `deflate` codecs, dynamic schema parsing, and Phase 2 smoke
   coverage from metadata to manifests.
+- Phase 3 REST catalog client: config discovery, namespace and table listing,
+  table metadata loading, REST error mapping, and bearer / OAuth2 client
+  credentials / AWS SigV4 authentication.
 
 ### Changed
 - CI now enforces whitespace, style, and analyzer fixes explicitly with
