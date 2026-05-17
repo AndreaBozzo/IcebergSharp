@@ -1,17 +1,18 @@
 # Compatibility matrix
 
-> Last updated: Phase 2 development. Entries marked _planned_ are targets, not
-> validated yet.
+> Last updated: Phase 3 development. Catalog client entries marked _unit-covered_
+> are implemented against fake HTTP responses but not yet validated against live
+> catalog servers.
 
 ## Catalogs
 
 | Catalog | Version tested | Auth | Status |
 | --- | --- | --- | --- |
-| Apache Polaris | _planned_ (latest) | OAuth2 client credentials | 🟡 planned for Phase 3 |
-| Project Nessie | _planned_ | Bearer token | 🟡 planned for Phase 3 |
-| AWS Glue (Iceberg REST) | _planned_ | AWS SigV4 | 🟡 planned for Phase 3 |
-| Snowflake Open Catalog | _planned_ | OAuth2 client credentials | 🟡 planned for Phase 3 |
-| lakekeeper | _planned_ | OAuth2 | 🟡 planned for Phase 3 |
+| Apache Polaris | _unit-covered_ | OAuth2 client credentials | 🟡 live validation pending |
+| Project Nessie | _unit-covered_ | Bearer token | 🟡 live validation pending |
+| AWS Glue (Iceberg REST) | _unit-covered_ | AWS SigV4 | 🟡 live validation pending |
+| Snowflake Open Catalog | _unit-covered_ | OAuth2 client credentials | 🟡 live validation pending |
+| lakekeeper | _unit-covered_ | OAuth2 | 🟡 live validation pending |
 | Unity Catalog (OSS) | _planned_ | Bearer token | 🟢 stretch goal |
 | Hive Metastore | not supported | — | ⛔ out of scope, use a REST adapter |
 
@@ -27,7 +28,7 @@
 
 | Backend | Driver | Status |
 | --- | --- | --- |
-| Local filesystem | `System.IO` | 🟡 planned for Phase 2 |
+| Local filesystem | `System.IO` | 🟡 planned for Phase 5 |
 | AWS S3 | `AWSSDK.S3` | 🟡 planned for Phase 5 |
 | Azure Data Lake Storage Gen2 | `Azure.Storage.Files.DataLake` | 🟡 planned for Phase 5 |
 | Google Cloud Storage | TBD | 🟢 community contribution welcome |
@@ -60,4 +61,4 @@
 | Equality delete files | ⛔ out of scope for v1 |
 | Branching / tagging | 🟢 stretch goal |
 
-Legend: 🟡 planned · 🟢 stretch / nice-to-have · ⛔ explicitly out of scope · ✅ validated
+Legend: 🟡 planned or pending validation · 🟢 stretch / nice-to-have · ⛔ explicitly out of scope · ✅ validated

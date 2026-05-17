@@ -31,10 +31,10 @@ doesn't expose Iceberg's metadata to them. There's no native client that gives a
 no embedded query engine — just metadata and Arrow batches you can hand to
 DuckDB.NET, ML.NET, or Power BI.
 
-> **Status:** Phase 2 development. Core Iceberg metadata parsing and stream-based
-> Avro manifest / manifest-list readers are implemented and covered by unit
-> tests. Catalog, scan planning, file IO, and Parquet data reads are still on the
-> roadmap.
+> **Status:** Phase 3 development. Core Iceberg metadata parsing, stream-based
+> Avro manifest / manifest-list readers, and the read-only REST catalog client are
+> implemented and covered by unit tests. Scan planning, file IO, live catalog
+> validation, and Parquet data reads are still on the roadmap.
 
 ---
 
@@ -91,19 +91,22 @@ dotnet add package IcebergSharp.Arrow       # optional: Apache Arrow output
 
 ```csharp
 using IcebergSharp;
+using IcebergSharp.Catalog;
 using IcebergSharp.Catalog.Rest;
+using IcebergSharp.Catalog.Rest.Authentication;
 using IcebergSharp.Expressions;
 
 // 1. Connect to a REST catalog (Polaris, Nessie, Glue, Snowflake Open Catalog, ...).
 var catalog = new RestCatalog(new RestCatalogOptions
 {
-    Uri       = new Uri("https://polaris.example.com/api/catalog"),
-    Warehouse = "analytics",
-    Auth      = new OAuth2ClientCredentials(clientId, clientSecret),
+    Uri            = new Uri("https://polaris.example.com/api/catalog"),
+    Warehouse      = "analytics",
+    Authentication = new OAuth2ClientCredentialsAuthentication(clientId, clientSecret),
 });
 
 // 2. Load a table.
-var table = await catalog.LoadTableAsync(("sales", "orders"));
+var table = await catalog.LoadTableAsync(
+    TableIdentifier.From(CatalogNamespace.From("sales"), "orders"));
 
 // 3. Plan a scan with predicate + projection pushdown.
 var scan = table.NewScan()
@@ -141,6 +144,8 @@ Current implemented surface:
   sort orders, snapshots, and manifest domain models.
 - `IcebergSharp.Avro`: stream-based Avro OCF readers for Iceberg manifest lists
   and manifests, including `null` and `deflate` codecs.
+- `IcebergSharp.Catalog`: read-only REST catalog client for config discovery,
+  namespace/table listing, table metadata loading, and bearer/OAuth2/SigV4 auth.
 
 Target servers for v1:
 
@@ -158,8 +163,8 @@ Target servers for v1:
 | --- | --- | --- |
 | 0. Scaffolding | done | Repo, CI, license, solution layout |
 | 1. Core types & metadata | done | `Schema`, `TableMetadata`, JSON parser |
-| 2. Avro manifest reader | in progress | Custom mini Avro OCF reader for manifests |
-| 3. REST catalog client | 5-6 | OAuth2 / Bearer / SigV4, dynamic discovery |
+| 2. Avro manifest reader | done | Custom mini Avro OCF reader for manifests |
+| 3. REST catalog client | in progress | OAuth2 / Bearer / SigV4, dynamic discovery |
 | 4. Scan planning & pruning | 7-8 | Partition + stats pruning, residual filters |
 | 5. Parquet + schema evolution | 9-10 | Field-id resolution, add/drop/rename column |
 | 6. Polish & release | 11-12 | NuGet 1.0.0, Power BI sample, blog post |
