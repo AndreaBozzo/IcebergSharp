@@ -8,7 +8,7 @@
   <!-- Pinned versions are illustrative defaults for Phase 0; bump as needed in Phase 1+. -->
   <ItemGroup Label="Runtime">
     <PackageVersion Include="System.IO.Hashing" Version="9.0.0" />
-    <PackageVersion Include="System.Text.Json" Version="9.0.0" />
+    <PackageVersion Include="System.Text.Json" Version="10.0.9" />
     <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.8" />
   </ItemGroup>
 
