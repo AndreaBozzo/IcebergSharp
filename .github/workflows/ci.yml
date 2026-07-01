@@ -46,7 +46,7 @@ jobs:
         # actions/cache can fail on Windows before restore even runs; keep the
         # optimization on Unix runners and let Windows restore normally.
         if: runner.os != 'Windows'
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: ~/.nuget/packages
           key: nuget-${{ runner.os }}-${{ hashFiles('**/Directory.Packages.props', '**/*.csproj') }}
